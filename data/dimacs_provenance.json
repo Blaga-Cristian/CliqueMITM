@@ -1,0 +1,137 @@
+[
+  {
+    "graph": "dimacs_MANN_a9.edges",
+    "n": 45,
+    "m": 918,
+    "source": "https://archive.dimacs.rutgers.edu/pub/challenge/graph/benchmarks/clique/MANN_a9.clq.b",
+    "original_sha256": "41f02394dcaf34151951e1e0e9791733758a642094413b03717b74b8c0cdead7",
+    "converted_sha256": "613a6e76c4fbcd03563b47cd8caa5c30828b130d45735936592e922b980bcea1",
+    "original_header": "c FILE:  MANN_a9.clq.b\nc\nc By: Carlo Mannino (mannino@iasi.rm.cnr.it)\nc\nc DESCRIPTION: Clique formulation of the Steiner Triple Problem,\nc              translated from the set covering formulation\nc\nc Graph Size:45, Clique Size: 16\nc\nc Clique Elements are:\nc    3    4    5    9   10   15   16   19   24   27   \nc    28   33   36   38  42   45 *\nc\nc  EDGE DENSITY: 0.9273\np edge 45 918\n"
+  },
+  {
+    "graph": "dimacs_brock200_1.edges",
+    "n": 200,
+    "m": 14834,
+    "source": "https://archive.dimacs.rutgers.edu/pub/challenge/graph/benchmarks/clique/brock200_1.clq.b",
+    "original_sha256": "5262154c1f809f5bb231c004126631f995966e49436c220167989c1787e2f9ca",
+    "converted_sha256": "e0a1acda84d59327e339e117fb74c845a640b8929b9bbf2cf2aa049842825afb",
+    "original_header": "c FILE:  brock200_1.b\nc\nc Graph Generator\nc\nc By: Mark Brockington (brock@cs.ualberta.ca)\nc and Joe Culberson (joe@cs.ualberta.ca)\nc\nc Graph Size:200, Clique Size: 21\nc Seed:0, Edge Density:  0.75000\nc Depth 1 Hiding\nc\nc Clique Elements are:\nc 133 17 92 177 38 19 84 134 107 89 \nc 185 91 67 141 149 72 101 135 86 93 \nc 80 \nc\nc Estimated Size of Uncompressed File:   0.1MB\nc\np edge 200 14834\n"
+  },
+  {
+    "graph": "dimacs_brock200_2.edges",
+    "n": 200,
+    "m": 9876,
+    "source": "https://archive.dimacs.rutgers.edu/pub/challenge/graph/benchmarks/clique/brock200_2.clq.b",
+    "original_sha256": "9fb84254bc2b9a509b2898559f0c4b4d3b86f2b3dd53d5d39b014d46dc32a4d3",
+    "converted_sha256": "e33f687134d48bfd4beff793ac8497dffa3b0dcea1202878c8fbfaff044ab745",
+    "original_header": "c FILE:  brock200_2.b\nc\nc Graph Generator\nc\nc By: Mark Brockington (brock@cs.ualberta.ca)\nc and Joe Culberson (joe@cs.ualberta.ca)\nc\nc Graph Size:200, Clique Size: 12\nc Seed:20, Edge Density:  0.50000\nc Depth 1 Hiding\nc\nc Clique Elements are:\nc 26 120 119 157 69 182 47 148 104 134 \nc 54 144 \nc\nc Estimated Size of Uncompressed File:   0.1MB\nc\np edge 200 9876\n"
+  },
+  {
+    "graph": "dimacs_brock200_3.edges",
+    "n": 200,
+    "m": 12048,
+    "source": "https://archive.dimacs.rutgers.edu/pub/challenge/graph/benchmarks/clique/brock200_3.clq.b",
+    "original_sha256": "ccf32fe9a68778d8baf2a52ea8148a20480d75bc1c7850a5d4f19e11cbd57636",
+    "converted_sha256": "56d68adec733bcbd90d00f13ea1487eafd4114c5cc1e7f21ac2bfe46c4952e9d",
+    "original_header": "c FILE:  brock200_3.b\nc\nc Graph Generator\nc\nc By: Mark Brockington (brock@cs.ualberta.ca)\nc and Joe Culberson (joe@cs.ualberta.ca)\nc\nc Graph Size:200, Clique Size: 15\nc Seed:32, Edge Density:  0.60000\nc Depth 2 Hiding\nc\nc Clique Elements are:\nc 37 177 129 157 143 97 96 117 28 172 \nc 35 83 57 103 11 \nc\nc Estimated Size of Uncompressed File:   0.1MB\nc\np edge 200 12048\n"
+  },
+  {
+    "graph": "dimacs_brock200_4.edges",
+    "n": 200,
+    "m": 13089,
+    "source": "https://archive.dimacs.rutgers.edu/pub/challenge/graph/benchmarks/clique/brock200_4.clq.b",
+    "original_sha256": "9da6b7306b1eca51f1548b641bbd50dcee11cb3066bec44dc57886573cd77c5e",
+    "converted_sha256": "4697f15b1cfb6f4af40168552e5bc9821751108cf9eb99fa746e9aa45b29e032",
+    "original_header": "c FILE:  brock200_4.b\nc\nc Graph Generator\nc\nc By: Mark Brockington (brock@cs.ualberta.ca)\nc and Joe Culberson (joe@cs.ualberta.ca)\nc\nc Graph Size:200, Clique Size: 17\nc Seed:16, Edge Density:  0.65000\nc Depth 0 Hiding\nc\nc Clique Elements are:\nc 160 27 116 164 126 53 64 78 191 138 \nc 11 92 37 70 185 18 28 \nc\nc Estimated Size of Uncompressed File:   0.1MB\nc\np edge 200 13089\n"
+  },
+  {
+    "graph": "dimacs_c-fat200-1.edges",
+    "n": 200,
+    "m": 1534,
+    "source": "https://archive.dimacs.rutgers.edu/pub/challenge/graph/benchmarks/clique/c-fat200-1.clq.b",
+    "original_sha256": "ab4534546d9ecc7341ffa05d01467fe1934dff591e3bfe3dcd25374bdbc0f618",
+    "converted_sha256": "003f172550fc6187c799c828aed9315d877386dc6cf4a9e3a87413a6b78049dc",
+    "original_header": "c File:  c-fat200-1.clq\nc\nc Source: Panos Pardalos pardalos@math.ufl.edu\nc\nc Reference: P. Berman and A. Pelc, Distributed Fault Diagnosis for\nc            Multiprocessor Systems, Proceedings of the 20th Annual\nc            International Symposium on Fault-Tolerant Computing\nc            Newcastle, UK, 340-346 (1990)\nc\np edge 200 1534\n"
+  },
+  {
+    "graph": "dimacs_c-fat200-2.edges",
+    "n": 200,
+    "m": 3235,
+    "source": "https://archive.dimacs.rutgers.edu/pub/challenge/graph/benchmarks/clique/c-fat200-2.clq.b",
+    "original_sha256": "e84440b12a5406ee21b8841ac40ecb2165dc9c60e8b68c3acb20c079b0d4eeb8",
+    "converted_sha256": "1c40d73e3b4290e3bfb57d4db337d90474fadd0856ea4798f608db42da82f6d0",
+    "original_header": "c File:  c-fat200-2.clq\nc\nc Source: Panos Pardalos pardalos@math.ufl.edu\nc\nc Reference: P. Berman and A. Pelc, Distributed Fault Diagnosis for\nc            Multiprocessor Systems, Proceedings of the 20th Annual\nc            International Symposium on Fault-Tolerant Computing\nc            Newcastle, UK, 340-346 (1990)\nc\np edge 200 3235\n"
+  },
+  {
+    "graph": "dimacs_c-fat200-5.edges",
+    "n": 200,
+    "m": 8473,
+    "source": "https://archive.dimacs.rutgers.edu/pub/challenge/graph/benchmarks/clique/c-fat200-5.clq.b",
+    "original_sha256": "270f397324d19f843958937077ecd73afef0b9bdc0d4af1dd1732cf2712ed007",
+    "converted_sha256": "d7d3a81d530c4c30654603bc68452e8fcfeb757598ff569f93c846ccf8545dcb",
+    "original_header": "c File:  c-fat200-5.clq\nc\nc Source: Panos Pardalos pardalos@math.ufl.edu\nc\nc Reference: P. Berman and A. Pelc, Distributed Fault Diagnosis for\nc            Multiprocessor Systems, Proceedings of the 20th Annual\nc            International Symposium on Fault-Tolerant Computing\nc            Newcastle, UK, 340-346 (1990)\nc\np edge 200 8473\n"
+  },
+  {
+    "graph": "dimacs_hamming6-2.edges",
+    "n": 64,
+    "m": 1824,
+    "source": "https://archive.dimacs.rutgers.edu/pub/challenge/graph/benchmarks/clique/hamming6-2.clq.b",
+    "original_sha256": "ebded15c7f06420ca92441e4415ab7342a44b08b6119c0254aceb9245edc05c8",
+    "converted_sha256": "fc506b9248662b572dea5f87b1c7e0b84faca8c9bc3b38f73cc4f0ce3570a321",
+    "original_header": "c File:  hamming6-2.clq\nc\nc Source: Panos Pardalos pardalos@math.ufl.edu\nc\nc Reference: hamminga-b is a Hamming graph on a-bit words with\nc            an edge if and only if the two words are at least\nc            hamming distance b apart\nc\np edge 64 1824\n"
+  },
+  {
+    "graph": "dimacs_hamming6-4.edges",
+    "n": 64,
+    "m": 704,
+    "source": "https://archive.dimacs.rutgers.edu/pub/challenge/graph/benchmarks/clique/hamming6-4.clq.b",
+    "original_sha256": "5b79fca632de51be3c20a795ce5c7a63f4cb19c5f3e71ad603ae75a477153f07",
+    "converted_sha256": "99d9f516b0feafac3736e61e14f413e14aab9e4b0689174e41a08f988e4407f3",
+    "original_header": "c File:  hamming6-4.clq\nc\nc Source: Panos Pardalos pardalos@math.ufl.edu\nc\nc Reference: hamminga-b is a Hamming graph on a-bit words with\nc            an edge if and only if the two words are at least\nc            hamming distance b apart\nc\np edge 64 704\n"
+  },
+  {
+    "graph": "dimacs_hamming8-4.edges",
+    "n": 256,
+    "m": 20864,
+    "source": "https://archive.dimacs.rutgers.edu/pub/challenge/graph/benchmarks/clique/hamming8-4.clq.b",
+    "original_sha256": "533d6e86d193b4c2ad94252d19c5f017c016e7f9168e17ed1fabea0fc483b0fd",
+    "converted_sha256": "b7996ecbaeb3b034c0cb3a85d4599497bf96fc2ff6a6870e7522a0778a8c86ac",
+    "original_header": "c File:  hamming8-4.clq\nc\nc Source: Panos Pardalos pardalos@math.ufl.edu\nc\nc Reference: hamminga-b is a Hamming graph on a-bit words with\nc            an edge if and only if the two words are at least\nc            hamming distance b apart\nc\np edge 256 20864\n"
+  },
+  {
+    "graph": "dimacs_johnson16-2-4.edges",
+    "n": 120,
+    "m": 5460,
+    "source": "https://archive.dimacs.rutgers.edu/pub/challenge/graph/benchmarks/clique/johnson16-2-4.clq.b",
+    "original_sha256": "942daec7d621524d156eb6c03f817aad42bc3dfa1e7e6f453b10297a6c214c5e",
+    "converted_sha256": "8d01aeb42813382d43877328f2e3a7383f7ba95a93ac995b8080b1047f5feeb8",
+    "original_header": "c File:  johnson16-2-4.clq\nc\nc Source: Panos Pardalos pardalos@math.ufl.edu\nc\nc Reference: Johnson graph: johnsona-b-c is generated by\nc            binary vectors of length a and weight b, with\nc            two vertices adjacent if the hamming distance\nc            between them is at least d.\nc\np edge 120 5460\n"
+  },
+  {
+    "graph": "dimacs_johnson8-2-4.edges",
+    "n": 28,
+    "m": 210,
+    "source": "https://archive.dimacs.rutgers.edu/pub/challenge/graph/benchmarks/clique/johnson8-2-4.clq.b",
+    "original_sha256": "54763989a569982283d6067be6d81489a388c7d492d0329d26aef62c868185b9",
+    "converted_sha256": "72757bf9f9a8316eaa3f94356e37a24c0b49df23d6a9d526b12648e485b671ed",
+    "original_header": "c File:  johnson8-2-4.clq\nc\nc Source: Panos Pardalos pardalos@math.ufl.edu\nc\nc Reference: Johnson graph: johnsona-b-c is generated by\nc            binary vectors of length a and weight b, with\nc            two vertices adjacent if the hamming distance\nc            between them is at least d.\nc\np edge 28 210\n"
+  },
+  {
+    "graph": "dimacs_johnson8-4-4.edges",
+    "n": 70,
+    "m": 1855,
+    "source": "https://archive.dimacs.rutgers.edu/pub/challenge/graph/benchmarks/clique/johnson8-4-4.clq.b",
+    "original_sha256": "13c80fd9667c962fc5612668815308907da860ff03ff58bcc2f38a1d41bcbb51",
+    "converted_sha256": "1f93396bf28c5da91436259f212bec05c8e83b10244c9ab6443a079d3df8781e",
+    "original_header": "c File:  johnson8-4-4.clq\nc\nc Source: Panos Pardalos pardalos@math.ufl.edu\nc\nc Reference: Johnson graph: johnsona-b-c is generated by\nc            binary vectors of length a and weight b, with\nc            two vertices adjacent if the hamming distance\nc            between them is at least d.\nc\np edge 70 1855\n"
+  },
+  {
+    "graph": "dimacs_keller4.edges",
+    "n": 171,
+    "m": 9435,
+    "source": "https://archive.dimacs.rutgers.edu/pub/challenge/graph/benchmarks/clique/keller4.clq.b",
+    "original_sha256": "46c9e11dfd3c1a8f72f62032ca4c1c211b763151b285d2775071e2287acd0b21",
+    "converted_sha256": "4993e0fb36babd9bc147419f806cd43d2a8ba30bb1f44ec432c62aa313e7156d",
+    "original_header": "c\nc File: keller4.clq\nc Source Peter Shor (AT&T Bell Laboratories) shor@research.att.com\nc Reference:\nc J.C. Lagarias and P.W. Shor, \"Keller's cube-packing conjecture is\nc false in high dimensions, \" Bull. AMS (New Series), Vol. 27, No. 2,\nc 279-283, 1992.\nc\nc K. Corradi and S. Szabo, \"A combinatorial appraoch for Keller's conjecture,\"\nc Period. Math. Hungar. Vol. 21, 91-100, 1990.\nc\nc Largest Clique: 11\nc\np edge 171 9435\n"
+  }
+]

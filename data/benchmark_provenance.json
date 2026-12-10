@@ -1,0 +1,9 @@
+{
+  "graph": "benchmark_C125.9.edges",
+  "n": 125,
+  "m": 6963,
+  "source": "https://raw.githubusercontent.com/dynaroars/npbench/master/instances/clique/Additional_cliques/C125.9.clq",
+  "original_sha256": "546f576d40edfe21e1f5c602e57cc1483b0e2fe9e3e3f9cff25659d7d4be1ad7",
+  "converted_sha256": "7587694388bafd3fae17b8a538326f8fda142c8e06c7a4cb2d149d3a792ec30b",
+  "known_clique_lower_bound": 34
+}

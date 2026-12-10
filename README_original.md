@@ -1,0 +1,33 @@
+# Research Project — Laboratories 5–8
+
+## Included data and code
+
+- `src/balanced_mitm.cpp`: balanced / unbalanced fixed MITM, polynomial SOS and direct subset DP. Supports up to 63 vertices and up to 21 right-side DP vertices.
+- `src/block_mitm.cpp`: repeated support-block approach with `high`, `clique3` and degeneracy-based selection; supports budgets up to 20.
+- `src/block_mitm_compact.cpp`: compact variable-width DP variant for 25-vertex blocks.
+- `scripts/`: original verification scripts (some expect paths relative to their earlier study directories and may require adaptation).
+- `data/graphs/`: selected *synthetic* graph inputs used for shorter and longer experiments. Hamming6-4 was reconstructed mathematically; do not describe it as the original DIMACS archive file.
+- `results/`: short-run medians, selector study, long-run single trials, 25-support repeat measurements, and checked 85-vertex histogram.
+
+The authors' original Pivoter source was supplied separately as `Pivoter.zip` and is intentionally not duplicated in this bundle. Its executable was used for reported comparison measurements.
+
+## Build and example runs
+
+```sh
+g++ -std=c++20 -O3 -march=native src/balanced_mitm.cpp -o balanced_mitm
+g++ -std=c++20 -O3 -march=native src/block_mitm.cpp -o block_mitm
+g++ -std=c++20 -O3 -march=native src/block_mitm_compact.cpp -o block_mitm_compact
+
+./balanced_mitm data/graphs/MM39_shuffle29.edges mitm-dp --split 14 --order clique3
+./block_mitm data/graphs/hamming6-4_constructed.edges --budget 16 --order clique3 --seconds 5 --node-limit 100000000
+./block_mitm_compact data/graphs/rand_85_093_9301.edges --budget 25 --order clique3 --seconds 300 --node-limit 0
+```
+
+Small benchmark medians were measured with three process invocations on the same machine. The long tests use five-minute cutoffs. An unfinished run cannot certify a complete clique histogram.
+
+## What is and is not complete
+
+- Complete: formal recurrence, correctness proof, short trials with coefficient-level cross-checks, longer completed and timeout cases, and a literature-based validation plan.
+- Not complete: direct-participation and survival-aware support selectors; both remain experimental proposals.
+
+Original Pivoter: https://github.com/sjain12/Pivoter
