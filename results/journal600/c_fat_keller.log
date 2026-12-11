@@ -1,0 +1,8 @@
+dimacs_c-fat200-1.edges      pure       k= 0 run=1 COMPLETE          35.10 ms  4.3 MiB
+dimacs_c-fat200-1.edges      adaptive   k=16 run=1 COMPLETE          60.72 ms  10.8 MiB
+dimacs_c-fat200-2.edges      pure       k= 0 run=1 COMPLETE          27.29 ms  4.3 MiB
+dimacs_c-fat200-2.edges      adaptive   k=16 run=1 COMPLETE          74.13 ms  10.8 MiB
+dimacs_c-fat200-5.edges      pure       k= 0 run=1 COMPLETE           9.48 ms  4.3 MiB
+dimacs_c-fat200-5.edges      adaptive   k=16 run=1 COMPLETE         288.33 ms  10.9 MiB
+dimacs_keller4.edges         pure       k= 0 run=1 COMPLETE        1852.25 ms  3.6 MiB
+dimacs_keller4.edges         adaptive   k=16 run=1 COMPLETE        1711.39 ms  10.1 MiB

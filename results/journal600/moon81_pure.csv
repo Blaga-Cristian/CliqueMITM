@@ -1,0 +1,2 @@
+engine,omega,cliques_total,graph,n,m,sha256,solver,budget,order,repetition,cap_seconds,status,wall_ms,peak_rss_kib,solver_ms,nodes,leaves,blocks,dp_states,direct_states,transform_visits,direct_leaves,transform_leaves,shortcut_leaves,selection_ms,dp_ms,dfs_ms,histogram,histogram_sha256,verified,diagnostic
+pivot_mitm,,,moon_81_shuffle_62026.edges,81,3159,8653fa8079e7737e06104cb29b086979327ec72a1da9180b77b357eb7049af3b,pure,0,clique3,1,600.0,TIMEOUT,600002.452,1932,,,,,,,,,,,,,,,,,

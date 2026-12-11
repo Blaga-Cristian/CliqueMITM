@@ -1,0 +1,4 @@
+adv_optional_independent_b20_r4.edges transform  k= 4 run=1 COMPLETE           5.56 ms  2.1 MiB
+adv_optional_independent_b20_r4.edges adaptive   k= 4 run=1 COMPLETE           4.19 ms  2.1 MiB
+adv_optional_independent_b20_r4.edges direct     k= 4 run=1 COMPLETE           4.04 ms  2.1 MiB
+adv_optional_independent_b20_r4.edges pure-root  k= 0 run=1 COMPLETE           3.96 ms  2.1 MiB

@@ -1,0 +1,3 @@
+adv_optional_independent_b20_r4.edges transform  k=16 run=1 COMPLETE          36.56 ms  6.6 MiB
+adv_optional_independent_b20_r4.edges adaptive   k=16 run=1 COMPLETE          12.94 ms  6.6 MiB
+adv_optional_independent_b20_r4.edges direct     k=16 run=1 TIMEOUT       120004.43 ms  6.5 MiB

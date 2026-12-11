@@ -1,0 +1,1 @@
+PASS: 90 records; 87 complete; 3 timeout; 20 graphs. All completed histograms on each instance match. c0,c1,c2 and omega checked. Moon81 and Johnson matching-polynomial checks passed.

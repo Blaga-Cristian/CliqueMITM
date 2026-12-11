@@ -1,0 +1,19 @@
+\begin{table}[t]
+\caption{Earlier 120-s kernel screening: wall time (s), including table construction.}
+\label{tab:pilot}
+\centering\small
+\begin{tabular}{lrrrr}
+\toprule
+Graph & $k$ & Direct & Transformed & Adaptive\\
+\midrule
+Moon--Moser 69 & 20 & 5.278 & \TO & 5.232\\
+Moon--Moser 75 & 25 & 16.525 & \TO & 15.650\\
+ER80, $p\approx.70$ & 20 & 0.228 & 0.128 & 0.124\\
+ER85, $p\approx.93$ & 20 & 9.313 & \TO & 9.446\\
+ER85, $p\approx.93$ & 25 & 18.733 & \TO & 22.070\\
+ER100, $p=.88$ & 20 & 19.732 & 103.415 & 20.620\\
+ER120, $p=.80$ & 20 & 6.262 & 4.768 & 7.191\\
+\bottomrule
+\end{tabular}
+\par\smallskip\footnotesize \TO: exceeded the 120-s cap. Each row is a single screening trial.
+\end{table}

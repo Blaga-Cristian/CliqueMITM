@@ -1,0 +1,24 @@
+dimacs_hamming6-4.edges      pure       k= 0 run=1 COMPLETE          12.44 ms  1.9 MiB
+dimacs_hamming6-4.edges      direct     k=12 run=1 COMPLETE           8.30 ms  2.1 MiB
+dimacs_hamming6-4.edges      transform  k=12 run=1 COMPLETE           3.64 ms  2.1 MiB
+dimacs_hamming6-4.edges      adaptive   k=12 run=1 COMPLETE          10.43 ms  2.1 MiB
+dimacs_johnson8-2-4.edges    pure       k= 0 run=1 COMPLETE           6.11 ms  1.8 MiB
+dimacs_johnson8-2-4.edges    direct     k=12 run=1 COMPLETE           8.14 ms  2.0 MiB
+dimacs_johnson8-2-4.edges    transform  k=12 run=1 COMPLETE          13.79 ms  2.0 MiB
+dimacs_johnson8-2-4.edges    adaptive   k=12 run=1 COMPLETE           3.35 ms  2.0 MiB
+dimacs_johnson8-4-4.edges    pure       k= 0 run=1 COMPLETE          38.42 ms  1.9 MiB
+dimacs_johnson8-4-4.edges    direct     k=12 run=1 COMPLETE          69.19 ms  2.1 MiB
+dimacs_johnson8-4-4.edges    transform  k=12 run=1 COMPLETE          39.50 ms  2.1 MiB
+dimacs_johnson8-4-4.edges    adaptive   k=12 run=1 COMPLETE          65.53 ms  2.1 MiB
+dimacs_johnson16-2-4.edges   pure       k= 0 run=1 COMPLETE        1288.88 ms  2.3 MiB
+dimacs_johnson16-2-4.edges   direct     k=12 run=1 COMPLETE        2705.79 ms  2.5 MiB
+dimacs_johnson16-2-4.edges   transform  k=12 run=1 COMPLETE        1474.97 ms  2.5 MiB
+dimacs_johnson16-2-4.edges   adaptive   k=12 run=1 COMPLETE        2047.84 ms  2.5 MiB
+dimacs_MANN_a9.edges         pure       k= 0 run=1 COMPLETE         195.05 ms  1.9 MiB
+dimacs_MANN_a9.edges         direct     k=12 run=1 COMPLETE          57.80 ms  2.1 MiB
+dimacs_MANN_a9.edges         transform  k=12 run=1 COMPLETE         155.65 ms  2.1 MiB
+dimacs_MANN_a9.edges         adaptive   k=12 run=1 COMPLETE          54.04 ms  2.1 MiB
+dimacs_hamming6-2.edges      pure       k= 0 run=1 COMPLETE         795.49 ms  1.9 MiB
+dimacs_hamming6-2.edges      direct     k=12 run=1 COMPLETE        1058.20 ms  2.1 MiB
+dimacs_hamming6-2.edges      transform  k=12 run=1 COMPLETE         624.54 ms  2.1 MiB
+dimacs_hamming6-2.edges      adaptive   k=12 run=1 COMPLETE         616.22 ms  2.1 MiB

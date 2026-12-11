@@ -72,3 +72,13 @@ python3 scripts/benchmark_pivot_mitm.py --graphs moon_75_shuffle_11.edges --conf
 The native short repeat file also includes the `pure-root` control. To reproduce it exactly, use
 `--configs pure:0 pure-root:0 official:0 block:16 direct:16 transform:16 adaptive:16 adaptive:8 adaptive:12`.
 The original repo contents have not been pushed or modified; merge the new source, scripts, documentation, and results into the existing repository as appropriate.
+
+## Extended 600-second study
+See `paper/paper.tex`, `COURSE_SUBMISSION.md`, `results/journal600_summary.csv` (90 measured trials), and `results/journal600_audit.txt`. The current harness builds the four-word solver as well as the original narrow solver; it automatically selects the wide implementation for graphs above 120 vertices. Each trial has a 600-second external limit. Full results: 87 completions, 3 actual timeouts (both C125.9 modes and pure Moon–Moser 81). The 15 original DIMACS files and all input hashes were checked by `scripts/verify_inputs.py`. The Enron files used in experiments are induced samples; the 36,692-vertex original network is supplied only for provenance, not reported as counted.
+
+```sh
+python3 scripts/verify_inputs.py
+python3 paper/generate_tables.py
+```
+
+All new journal screening trials used separate pinned process lanes, sometimes concurrent; absolute wall times and speedups are exploratory. Use controlled exclusive runs for publication-quality measurements. No remote push has been performed. The source of the official Pivoter comparison is in the separately licensed sibling directory.

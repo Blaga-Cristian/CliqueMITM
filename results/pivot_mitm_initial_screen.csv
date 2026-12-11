@@ -1,0 +1,5 @@
+graph,n,m,sha256,solver,budget,order,repetition,cap_seconds,status,wall_ms,peak_rss_kib,solver_ms,nodes,leaves,blocks,dp_states,direct_states,transform_visits,direct_leaves,transform_leaves,shortcut_leaves,selection_ms,dp_ms,dfs_ms,histogram,histogram_sha256,verified,diagnostic
+moon_69_shuffle_11.edges,69,2277,b72e8a41d06e71047d66e0f7bc5571f541bd013f8e14c5f58034dea780b44c9e,pure,0,clique3,1,12.0,TIMEOUT,12014.971,14464,,,,,,,,,,,,,,,,,external wall cap
+moon_69_shuffle_11.edges,69,2277,b72e8a41d06e71047d66e0f7bc5571f541bd013f8e14c5f58034dea780b44c9e,official,0,clique3,1,12.0,TIMEOUT,12017.989,14592,,,,,,,,,,,,,,,,,external wall cap
+moon_69_shuffle_11.edges,69,2277,b72e8a41d06e71047d66e0f7bc5571f541bd013f8e14c5f58034dea780b44c9e,block,25,clique3,1,12.0,TIMEOUT,12060.391,1902208,,,,,,,,,,,,,,,,,external wall cap
+moon_69_shuffle_11.edges,69,2277,b72e8a41d06e71047d66e0f7bc5571f541bd013f8e14c5f58034dea780b44c9e,adaptive,8,clique3,1,12.0,TIMEOUT,12014.358,14592,,,,,,,,,,,,,,,,,external wall cap

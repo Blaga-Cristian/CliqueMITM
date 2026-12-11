@@ -1,0 +1,4 @@
+adv_optional_clique_b20_r3.edges transform  k=12 run=1 COMPLETE          17.48 ms  2.3 MiB
+adv_optional_clique_b20_r3.edges adaptive   k=12 run=1 COMPLETE          17.39 ms  2.3 MiB
+adv_optional_clique_b20_r3.edges direct     k=12 run=1 TIMEOUT       120002.70 ms  2.1 MiB
+adv_optional_clique_b20_r3.edges pure-root  k= 0 run=1 COMPLETE         116.66 ms  2.0 MiB

@@ -1,0 +1,6 @@
+dimacs_hamming8-4.edges      pure       k= 0 run=1 COMPLETE        7037.97 ms  5.9 MiB
+dimacs_hamming8-4.edges      pure       k= 0 run=2 COMPLETE        6750.74 ms  5.9 MiB
+dimacs_hamming8-4.edges      pure       k= 0 run=3 COMPLETE        7682.85 ms  5.9 MiB
+dimacs_hamming8-4.edges      adaptive   k=16 run=1 COMPLETE       11355.34 ms  12.4 MiB
+dimacs_hamming8-4.edges      adaptive   k=16 run=2 COMPLETE       15188.57 ms  12.4 MiB
+dimacs_hamming8-4.edges      adaptive   k=16 run=3 COMPLETE        9897.67 ms  12.4 MiB

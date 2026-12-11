@@ -1,0 +1,5 @@
+Test command: python scripts/test_pivot_mitm.py --full
+PASS: 6844 coefficient-for-coefficient checks across 1196 graphs (seed=841771)
+Graphs are test instances; generated random cases can coincide with other inputs.
+The test includes all labeled simple graphs on 0 through 5 vertices and seeded
+random graphs on 1 through 16 vertices, all checked against brute force.

@@ -1,0 +1,2 @@
+engine,omega,cliques_total,graph,n,m,sha256,solver,budget,order,repetition,cap_seconds,status,wall_ms,peak_rss_kib,solver_ms,nodes,leaves,blocks,dp_states,direct_states,transform_visits,direct_leaves,transform_leaves,shortcut_leaves,selection_ms,dp_ms,dfs_ms,histogram,histogram_sha256,verified,diagnostic
+pivot_mitm_wide,,,benchmark_C125.9.edges,125,6963,7587694388bafd3fae17b8a538326f8fda142c8e06c7a4cb2d149d3a792ec30b,pure,0,clique3,1,600.0,TIMEOUT,600002.756,2704,,,,,,,,,,,,,,,,,

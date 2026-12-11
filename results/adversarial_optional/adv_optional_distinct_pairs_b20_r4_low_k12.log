@@ -1,0 +1,3 @@
+adv_optional_distinct_pairs_b20_r4.edges transform  k=12 run=1 COMPLETE           4.51 ms  2.4 MiB
+adv_optional_distinct_pairs_b20_r4.edges adaptive   k=12 run=1 COMPLETE           4.72 ms  2.4 MiB
+adv_optional_distinct_pairs_b20_r4.edges direct     k=12 run=1 COMPLETE        3653.46 ms  2.4 MiB

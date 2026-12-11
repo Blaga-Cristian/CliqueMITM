@@ -1,0 +1,3 @@
+dimacs_keller4.edges         adaptive   k= 8 run=1 COMPLETE        1488.56 ms  3.6 MiB
+dimacs_keller4.edges         adaptive   k=12 run=1 COMPLETE        1135.36 ms  4.0 MiB
+dimacs_keller4.edges         adaptive   k=20 run=1 COMPLETE        1390.83 ms  115.6 MiB

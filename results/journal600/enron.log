@@ -1,0 +1,12 @@
+enron_top_degree_120.edges   pure       k= 0 run=1 COMPLETE          28.39 ms  2.3 MiB
+enron_top_degree_120.edges   adaptive   k=12 run=1 COMPLETE          37.20 ms  2.5 MiB
+enron_top_degree_120.edges   direct     k=12 run=1 COMPLETE          47.81 ms  2.5 MiB
+enron_top_degree_120.edges   transform  k=12 run=1 COMPLETE          36.10 ms  2.5 MiB
+enron_top_degree_256.edges   pure       k= 0 run=1 COMPLETE          53.48 ms  5.9 MiB
+enron_top_degree_256.edges   adaptive   k=12 run=1 COMPLETE         331.86 ms  6.3 MiB
+enron_top_degree_256.edges   direct     k=12 run=1 COMPLETE         363.17 ms  6.3 MiB
+enron_top_degree_256.edges   transform  k=12 run=1 COMPLETE         355.25 ms  6.3 MiB
+enron_hub_ego_200.edges      pure       k= 0 run=1 COMPLETE           5.52 ms  4.3 MiB
+enron_hub_ego_200.edges      adaptive   k=12 run=1 COMPLETE          17.03 ms  4.6 MiB
+enron_hub_ego_200.edges      direct     k=12 run=1 COMPLETE          10.94 ms  4.6 MiB
+enron_hub_ego_200.edges      transform  k=12 run=1 COMPLETE          28.09 ms  4.6 MiB

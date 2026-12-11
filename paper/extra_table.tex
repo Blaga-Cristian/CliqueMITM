@@ -1,0 +1,17 @@
+\begin{table}[t]
+\caption{Additional benchmark and network-induced subgraphs, 600-s cutoff. Wall time (s).}
+\label{tab:extra}
+\centering\small
+\begin{tabular}{lrrrrr}
+\toprule
+Instance & $n$ & $m$ & $k$ & Pure & Adaptive\\
+\midrule
+C125.9 & 125 & 6963 & 20 & \TO & \TO\\
+Moon--Moser 81 & 81 & 3159 & 24 & \TO & 191.057\\
+Enron top 120 & 120 & 1983 & 12 & 0.028 & 0.037\\
+Enron top 256 & 256 & 6810 & 12 & 0.053 & 0.332\\
+Enron hub ego & 200 & 647 & 12 & 0.006 & 0.017\\
+\bottomrule
+\end{tabular}
+\par\smallskip\footnotesize \TO: 600-s timeout. Enron rows are induced subgraphs, not the complete network.
+\end{table}

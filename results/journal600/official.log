@@ -1,0 +1,10 @@
+dimacs_hamming6-4.edges      official   k= 0 run=1 COMPLETE        1106.63 ms  3.9 MiB
+dimacs_johnson8-2-4.edges    official   k= 0 run=1 COMPLETE         457.65 ms  3.8 MiB
+dimacs_johnson8-4-4.edges    official   k= 0 run=1 COMPLETE        1036.30 ms  4.0 MiB
+dimacs_johnson16-2-4.edges   official   k= 0 run=1 COMPLETE       13883.38 ms  4.6 MiB
+dimacs_MANN_a9.edges         official   k= 0 run=1 COMPLETE         765.14 ms  3.9 MiB
+dimacs_hamming6-2.edges      official   k= 0 run=1 COMPLETE        3263.26 ms  4.0 MiB
+dimacs_brock200_2.edges      official   k= 0 run=1 COMPLETE         959.25 ms  5.2 MiB
+dimacs_brock200_3.edges      official   k= 0 run=1 COMPLETE        8822.40 ms  5.5 MiB
+dimacs_brock200_4.edges      official   k= 0 run=1 COMPLETE       38992.90 ms  5.8 MiB
+dimacs_keller4.edges         official   k= 0 run=1 COMPLETE       11858.51 ms  5.1 MiB

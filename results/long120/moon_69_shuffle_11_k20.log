@@ -1,0 +1,3 @@
+moon_69_shuffle_11.edges     transform  k=20 run=1 TIMEOUT       120015.41 ms  81.9 MiB
+moon_69_shuffle_11.edges     direct     k=20 run=1 COMPLETE        5277.52 ms  82.0 MiB
+moon_69_shuffle_11.edges     adaptive   k=20 run=1 COMPLETE        5232.23 ms  82.0 MiB

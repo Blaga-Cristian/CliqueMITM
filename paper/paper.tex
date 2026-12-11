@@ -1,0 +1,317 @@
+\documentclass[acmsmall,nonacm]{acmart}
+\settopmatter{printacmref=false,printfolios=true}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{microtype}
+\newcommand{\poly}{\mathcal{C}}
+\newcommand{\N}{\mathcal{N}}
+\newcommand{\TO}{\textsc{to}}
+\newcommand{\NA}{\textemdash}
+\newtheorem{claim}{Claim}
+\begin{document}
+\title{Support-Set Decomposition for Exact Clique Counting:\\ Complementary Kernels on Succinct Clique Trees}
+\author{Cristian Adrian Blaga}
+\affiliation{\institution{Babeș-Bolyai University}\department{Faculty of Mathematics and Computer Science}\city{Cluj-Napoca}\country{Romania}}
+\begin{abstract}
+Exact counting of cliques by cardinality is substantially more demanding than finding a maximum clique, particularly in graphs with exponentially many cliques. We study a repeated support-set decomposition that combines precomputed clique polynomials with Pivoter's succinct representation of exterior cliques. The main contribution is a pair of algebraically equivalent leaf kernels: a direct recurrence over optional exterior vertices that reuses subset dynamic programming, and a dual kernel derived from polynomial-valued AND convolution in the superset-zeta domain. The latter requires neither explicit polynomial convolution nor inversion. A heuristic selects the kernel by comparing the number of nontrivial optional choices with the number of feasible support cliques. We give correctness arguments, analyze time and space, and construct graph families that expose opposing performance regimes. Evaluation includes exhaustive small-graph checks, original DIMACS benchmark instances, induced subgraphs of a real communication network, and synthetic high-output graphs, with a 600-second limit in the extended benchmark. On 15 original DIMACS graphs, all matched histograms agree and the adaptive solver is faster in five screening comparisons. On a constructed graph the transformed kernel is over 800 times faster than direct evaluation. Adaptive counts a Moon--Moser graph of 81 vertices in 191 s, while pure SCT times out at 600 s. Nevertheless, preprocessing and repeated leaf work prevent universal gains.
+\end{abstract}
+\ccsdesc[500]{Theory of computation~Graph algorithms analysis}
+\ccsdesc[300]{Theory of computation~Design and analysis of algorithms}
+\ccsdesc[300]{Information systems~Data mining}
+\keywords{clique counting, meet-in-the-middle, Pivoter, succinct clique tree, subset dynamic programming, AND convolution, zeta transform}
+\maketitle
+\noindent\textbf{Mathematics Subject Classification (2020):} 05C69, 05C85, 68R10.
+
+\section{Introduction}
+The distribution of cliques across sizes expresses higher-order connectivity in an undirected graph. Unlike a single maximum-clique witness, it distinguishes, for example, graphs with the same clique number but radically different numbers of smaller complete subgraphs. Such statistics are relevant to dense-subgraph analysis, network motifs and the characterization of complex networks \cite{danisch2018,jain2020}. Computing the entire distribution exactly need not entail explicitly listing the cliques. Complete graphs, for instance, contain exponentially many cliques yet their distributions are binomial. The challenge is to exploit such compressibility in less regular graphs.
+
+Classical enumeration algorithms, including Bron--Kerbosch \cite{bron1973} and its pivoting refinements \cite{tomita2006}, address maximal cliques. A maximal clique is not necessarily maximum, and maximal cliques do not partition the set of all cliques: summing their binomial distributions would count shared subcliques repeatedly. Pivoter \cite{jain2020} addresses this issue using a succinct clique tree (SCT), representing disjoint families of cliques as mandatory vertices and independently optional vertices. Its performance depends on the branching structure, whereas conventional meet-in-the-middle counting transfers some exponential work to an indexed table. Neither technique alone explains how to best reuse the table when a large family of exterior cliques reaches one SCT leaf.
+
+We investigate a hybrid decomposition. A support set is a computational block of vertices, not a prescribed set that every counted clique must contain. We precompute the clique polynomial of every subset of this block. An SCT constructed on its exterior then summarizes all compatible completions; after counting cliques intersecting that block, we remove it and repeat. The distinction between support-side and exterior-side choices motivates two dual ways of evaluating a leaf. The development builds upon an earlier course implementation of balanced and repeated-block meet-in-the-middle; the new work studies the interaction with succinct pivoting rather than claiming invention of either constituent method.
+
+\subsection{Research questions and contributions}
+\begin{enumerate}
+\item[RQ1.] Can exact support-set reuse complement SCT compression, particularly where explicit clique enumeration is prohibitive? What space cost does it incur?
+\item[RQ2.] Under what conditions does transformed support-clique evaluation outperform direct evaluation of optional exterior vertices, and vice versa? Can an inexpensive selector exploit this asymmetry?
+\item[RQ3.] Do improvements transfer from deliberately difficult synthetic cases to recognized graph benchmarks and real-network subgraphs?
+\end{enumerate}
+Our contributions are (i) a disjoint support-block/SCT counting formulation and a compact integer implementation; (ii) an exact derivation of the dual leaf identity through polynomial-valued AND convolution, and a direct recurrence with compatibility simplification; (iii) a local adaptive policy and adversarial construction quantifying its motivation; and (iv) a reproducible comparative evaluation, including original benchmark provenance, full histograms, explicit timeouts and correctness checks. Section~\ref{sec:related} positions the work, Sections~\ref{sec:model}--\ref{sec:kernels} develop the algorithms, Section~\ref{sec:example} illustrates the calculation, and Sections~\ref{sec:exp}--\ref{sec:discussion} evaluate and discuss the findings.
+
+\section{Related Work}\label{sec:related}
+Bron and Kerbosch \cite{bron1973} introduced a recursive algorithm for listing maximal cliques; Tomita et al. \cite{tomita2006} improved enumeration with pivot selection and a worst-case bound proportional to the extremal number of maximal cliques. The extremal construction of Moon and Moser \cite{moon1965} supplies a natural stress test for recursion that must distinguish many incompatible alternatives. Eppstein et al. \cite{eppstein2010} use degeneracy to orient maximal-clique searches in sparse graphs. For listing small complete subgraphs, Chiba and Nishizeki \cite{chiba1985} relate complexity to arboricity, and Danisch et al. \cite{danisch2018} develop efficient fixed-size clique listing on large sparse graphs.
+
+The directly relevant comparison is Jain and Seshadhri's Pivoter \cite{jain2020}, which counts all sizes using SCTs. An optional set on a path represents exponentially many choices without separate emission. Our algorithm retains this combinatorial branching rule, but changes the domain in which it operates: only exterior vertices are traversed, while support compatibility is carried as a compact mask. The algorithms for maximum clique studied by Prosser \cite{prosser2012} have a different objective; branch-and-bound techniques that discard cliques below an incumbent are not directly equivalent to histogram computation. Consequently, the DIMACS maximum-clique collection serves here as a source of challenging graphs and independently reported clique numbers, not as evidence that the present procedure outperforms maximum-clique solvers.
+
+A recent survey by Çalmaz and Ergenç Bostanoğlu \cite{calmaz2024} summarizes exact and approximate clique-counting algorithms, emphasizing the computational difficulties of scaling to larger graphs. Subset dynamic programming and meet-in-the-middle are natural approaches for exact exponential counting on small dense graphs (see also the public algorithmic exposition \cite{tdjey33}). Our earlier version enumerated exterior cliques with table lookup; here we replace enumeration with succinct pivoting. Superset-zeta transforms and AND convolution are standard tools. We claim their specialized use for polynomial-weighted SCT leaves and characterization of the resulting kernels, not a new general transform or proven novelty against every exact counting algorithm.
+
+\section{Formal Model and Support Decomposition}\label{sec:model}
+Let $G=(V,E)$ be a simple undirected graph, $n=|V|$, and $N(v)$ its open neighborhood. For a set $X$, let $N(X)=\bigcap_{v\in X}N(v)$, with $N(\varnothing)=V$. Define
+\begin{equation}
+\poly_G(x)=\sum_{T\subseteq V:\,T\text{ clique}}x^{|T|}=\sum_{i=0}^n c_i x^i .
+\label{eq:poly}
+\end{equation}
+The empty clique contributes $c_0=1$, and $c_1=n$, $c_2=|E|$ (for $n\ge2$). The maximum clique number is $\deg\poly_G$, and the total including the empty clique is $\poly_G(1)$. The output is $n+1$ coefficients, not a list of cliques.
+
+\subsection{Subset polynomials}
+Partition $V=B\mathbin{\dot\cup}U$, where $B$ is a support of size $k$. For every $A\subseteq B$ let $F_A(x)=\poly_{G[A]}(x)$. Branching on any $b\in A$ gives
+\begin{equation}
+ F_\varnothing(x)=1,\qquad
+ F_A(x)=F_{A\setminus\{b\}}(x)+xF_{(A\setminus\{b\})\cap N(b)}(x).
+ \label{eq:dp}
+\end{equation}
+The subproblems are smaller masks, so ascending numeric-mask order is sufficient. A row of length $|A|+1$ suffices; trailing impossible sizes are zero. Polynomial coefficients fit 32 bits for our maximum budget $k=25$, regardless of the exterior graph.
+
+Any clique $K$ has a unique decomposition $K=X\mathbin{\dot\cup}T$ into exterior and support cliques, and $T\subseteq B\cap N(X)$. Therefore,
+\begin{equation}
+ \poly_G(x)=\sum_{X\subseteq U:\,X\text{ clique}}x^{|X|}F_{B\cap N(X)}(x).
+ \label{eq:mitm}
+\end{equation}
+A balanced split and ordered exhaustive exterior-clique traversal yield a straightforward $O^*(2^{n/2})$ time and space approach (polynomial factors suppressed). This bound pertains to that balanced algorithm, not automatically to repeated small support blocks.
+
+\subsection{Repeated blocks and selection}
+For large $n$ we bound the support size and partition the work by the first block a clique intersects. For residual vertex set $R=B\mathbin{\dot\cup}U$,
+\begin{equation}
+ \poly_{G[R]}(x)=\poly_{G[U]}(x)+
+ \underbrace{\sum_{X\subseteq U:\,X\text{ clique}}x^{|X|}\bigl(F_{B\cap N(X)}(x)-1\bigr)}_{\text{cliques intersecting }B}.
+ \label{eq:block}
+\end{equation}
+The subtraction removes the empty support choice. Compute the second term, replace $R$ by $U$, and repeat until the residual fits the budget. The latter is counted by the ordinary pivot recurrence. Inductively, every nonempty clique belongs to exactly one block; the empty clique is inserted once. This allows bounded exponential table size without imposing a balanced split.
+
+The default selector (\texttt{clique3}) greedily constructs $U$, leaving $k$ support vertices. At each step choose $v$ minimizing the number of cliques of sizes two through four created in $U\cup\{v\}$; this counts cliques of sizes one through three in $G[U\cap N(v)]$. Including the singleton adds the same constant to every choice. Ties use lower degree in the residual graph, then vertex ID. It approximates reducing exterior work rather than optimizing an NP-hard global selection. High-degree, low-degree and minimum-degree peeling selectors are also implemented. The greedy score ignores the eventual SCT and cross-mask distribution, so selection is heuristic, incurs its own cost, and can be suboptimal.
+
+\section{Support-Aware Succinct Clique Trees}\label{sec:sct}
+A succinct clique tree describes a disjoint family of exterior cliques at each leaf through two sets: $H$ (mandatory or hold vertices) and $P$ (optional or pivot vertices). Their union is a clique. The represented exterior cliques are exactly $H\cup Q$ for $Q\subseteq P$. This is a compressed partition, not a list of maximal cliques.
+
+For completeness, consider a state with candidate set $C$ whose vertices are adjacent to all path vertices. Choose a pivot $v\in C$ maximizing degree in $G[C]$. Write $u_1,\ldots,u_t$ for $C\setminus(\{v\}\cup N(v))$ in a fixed order. The pivot child recurses on $C\cap N(v)$ with $v$ added to $P$. For every $u_i$, the hold child recurses on
+\[
+ (C\setminus\{u_1,\ldots,u_{i-1}\})\cap N(u_i),
+\]
+with $u_i$ added to $H$. This is the branching underlying Pivoter \cite{jain2020}. It partitions cliques according to whether they contain none of the nonneighbors or contain a uniquely first nonneighbor. The former can independently choose $v$; the latter cannot choose $v$ and must contain $u_i$. Induction on $|C|$ proves uniqueness and coverage. When $C=\varnothing$, the path represents its optional power set.
+
+Carry the support mask $A=B\cap N(H)$. A hold step replaces $A$ by $A\cap N(u_i)$; a pivot step leaves it unchanged because the pivot is optional. If $A=\varnothing$ no represented clique can touch the support. Likewise a candidate vertex with no neighbors in $A$ cannot be part of a support-intersecting clique and can be discarded. These are safe reductions for the second term of Equation~\eqref{eq:block}, although they would be invalid when counting exterior-only cliques. The leaves still give pairwise disjoint families of all exterior cliques that admit a nonempty support completion.
+
+Let $h=|H|$ and $N_B(v)=B\cap N(v)$. The contribution at a surviving leaf is
+\begin{equation}
+ L(A,H,P)=x^h\sum_{Q\subseteq P}x^{|Q|}
+ \left(F_{A\cap N(Q)}(x)-1\right).
+ \label{eq:leaf}
+\end{equation}
+Precomputation has eliminated enumeration of support completions for an individual exterior choice. However, evaluating Equation~\eqref{eq:leaf} by explicitly visiting every subset of $P$ can destroy the compression of the tree. The following two kernels address this issue.
+
+\section{Complementary Leaf Kernels}\label{sec:kernels}
+\subsection{Direct evaluation: branch only on partial compatibility}
+For $A\ne\varnothing$, define $R(A,P)$ by Equation~\eqref{eq:leaf} with the factor $x^h$ removed. Classify each optional $p\in P$ by the mask $A\cap N_B(p)$:
+\begin{itemize}
+\item empty: $p$ must be excluded, since no nonempty support clique is compatible;
+\item equal to $A$: $p$ is free and contributes $(1+x)$;
+\item nonempty proper subset: $p$ is partial and creates a choice.
+\end{itemize}
+For a partial vertex $p$ the recurrence is
+\begin{equation}
+ R(A,P)=R(A,P\setminus\{p\})+xR(A\cap N_B(p),P\setminus\{p\}).
+ \label{eq:direct}
+\end{equation}
+The base is $R(A,\varnothing)=F_A-1$. Apply the classification again after each restriction of $A$; a previously partial vertex can become free or incompatible. The recurrence follows by conditioning on the inclusion of $p$ in $Q$ and is therefore exact. The kernel avoids explicitly enumerating the support cliques and uses the table row for all of them at once.
+
+For implementation, precompute two exterior masks for every support mask:
+\[
+ E[A]=U\cap\bigcap_{a\in A}N(a),\qquad
+ D[A]=U\cap\bigcup_{a\in A}N(a).
+\]
+They are obtained from the mask with one bit removed by AND and OR, respectively. Then $P\setminus D[A]$ is incompatible, $P\cap E[A]$ is free, and $P\cap(D[A]\setminus E[A])$ is partial. The direct recursion accumulates the number of freely selectable pivots and the number of included partial pivots instead of multiplying polynomials at every step.
+
+\subsection{Transformed evaluation: polynomial-valued AND convolution}
+An alternative starts with arrays over the subsets of $B$ with entries in the polynomial ring $\mathbb{Z}[x]$. Each optional vertex contributes
+\begin{equation}
+ f_p(M)=[M=B]+x[M=N_B(p)] .
+ \label{eq:array}
+\end{equation}
+The two terms correspond to exclusion and inclusion, respectively. Define the AND convolution of two such arrays by
+\[
+ (f\star_{\cap}g)(M)=\sum_{I\cap J=M}f(I)g(J).
+\]
+For the superset-zeta transform $\widehat f(T)=\sum_{M\supseteq T}f(M)$, we have
+\begin{equation}
+ \widehat{(f\star_{\cap}g)}(T)=\widehat f(T)\widehat g(T).
+ \label{eq:zeta}
+\end{equation}
+Indeed, $I\cap J\supseteq T$ iff both $I\supseteq T$ and $J\supseteq T$. This property holds with polynomial coefficients as ordinary multiplication distributes over addition. In particular, Equation~\eqref{eq:array} gives
+\[
+ \widehat f_p(T)=1+x[T\subseteq N_B(p)].
+\]
+Writing $g=\mathop{\star_{\cap}}_{p\in P} f_p$, we obtain
+\begin{equation}
+ \widehat g(T)=\prod_{p\in P}\bigl(1+x[T\subseteq N_B(p)]\bigr)
+             =(1+x)^{|P\cap E[T]|}.
+ \label{eq:product}
+\end{equation}
+There is no need to evaluate an inverse transform. To see why, expand the support table in the weighted sum:
+\begin{align}
+ L(A,H,P)
+ &=x^h\sum_{M\subseteq B} g(M)(F_{A\cap M}-1)\nonumber\\
+ &=x^h\sum_{\substack{\varnothing\ne T\subseteq A\\T\text{ clique}}}
+    x^{|T|}\sum_{M\supseteq T}g(M)\nonumber\\
+ &=\boxed{\displaystyle
+    \sum_{\substack{\varnothing\ne T\subseteq A\\T\text{ clique}}}
+    x^{h+|T|}(1+x)^{|P\cap E[T]|}} .
+ \label{eq:dual}
+\end{align}
+Here the mandatory constraint is already embedded in $A$, and the nonempty-support convention is enforced by $T\ne\varnothing$. The identity also follows combinatorially by reversing the order of summation: for a fixed support clique $T$, every compatible optional exterior vertex can be chosen independently.
+
+This is the actual transformed kernel, not an explicit array convolution. It enumerates the feasible support cliques using an ordered intersection DFS; for each one, the transformed product reduces to a bitwise intersection and population count. The algorithm exploits the special input polynomials $1$ and $1+x$ instead of allocating a polynomial for each transformed array entry. Its limitation is important: evaluating the dual expression still visits every nonempty support clique in $A$ at each such leaf.
+
+\subsection{Shared accumulation and local adaptation}
+Both kernels emit terms $a x^d(1+x)^f$. Maintain a global triangular accumulator $\Gamma_{d,f}$ and update only $\Gamma_{d,f}\mathrel{+}=a$. Once all blocks are processed,
+\begin{equation}
+ c_i=\sum_{d\le i}\sum_{f\ge i-d}\Gamma_{d,f}\binom{f}{i-d}.
+ \label{eq:bins}
+\end{equation}
+This removes repeated binomial expansion from the hot path. The empty clique is inserted once as part of the pure residual count. Because the families are disjoint, this accumulates exact integer coefficients.
+
+At a leaf, let $q$ be the number of partial vertices after the shared simplification, and $s(A)=F_A(1)-1$ the number of nonempty feasible support cliques. If $q=0$, a single table lookup suffices. Otherwise the adaptive policy chooses direct for $q\le2$, transformed for $q>k$, and in the remaining cases direct when $2^q\le s(A)$ (transformed otherwise). This approximates the respective upper bounds on search states; it is not a calibrated cost model. Direct calls can collapse many choices after compatibility changes, and different visits have different costs. The two kernels have identical semantics, so the policy affects only performance.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=.94\linewidth]{kernel_schematic.pdf}
+\caption{One support-aware SCT leaf. Direct evaluation expands the partial optional vertices and reuses a support-polynomial row; transformed evaluation expands nonempty support cliques and aggregates compatible optional vertices into binomial factors. Both contribute to the same exponent buckets.}
+\Description{Two branches lead from a support-aware leaf to direct and transformed kernels, then converge on shared coefficient buckets.}
+\label{fig:schematic}
+\end{figure}
+
+\subsection{Complexity and representation}
+Let $w=\lceil n/64\rceil$ be the number of exterior bitset words (the narrow implementation uses two words). Compact rows contain exactly $\sum_{A\subseteq B}(|A|+1)=(1+k/2)2^k$ coefficients. Building the table and the common/union masks costs $O((k+w)2^k)$ word operations and storage. With four-byte counts and offsets, the dominant allocation is approximately
+\[
+ 4(1+k/2)2^k+4(2^k+1)+16w2^k\quad\text{bytes}.
+\]
+This is about 80 MiB for $k=20,w=2$ and 112 MiB for $k=20,w=4$; $k=25,w=2$ requires about 2.81 GiB before other structures. Tables are discarded or reused when moving to the next block rather than stored for all blocks simultaneously.
+
+At a leaf, direct evaluation makes at most $2^{q+1}-1$ calls, costing $O((k+w)2^q)$ in the simple worst case (terminal row additions take up to $k$ coefficients). The transformed kernel performs exactly $s(A)$ visits after nontrivial classification, each using $O(w)$ word operations and one bucket update. Both benefit from the shared $q=0$ shortcut. The number of SCT leaves is graph dependent; the total cost is the sum of selection, table construction, exterior traversal and per-leaf evaluation across blocks, plus at most cubic-in-$n$ final binomial accumulation. No general improvement over Pivoter's worst-case bound follows. The exponential term has been traded between the two sides of the leaf and the support table, not eliminated.
+
+\subsection{Complete counting procedure}
+The following pseudocode summarizes the implementation; \textsc{Emit} adds coefficient rows or unit contributions to $\Gamma$. The pure residual count uses the same SCT branching with no support mask.
+\begin{quote}
+\small
+\textbf{Algorithm 1:} \textsc{CountHistogram}$(G,k,\textit{mode})$\\
+Initialize $R\gets V$, $\Gamma\gets 0$.\\
+\textbf{while} $|R|>k$ \textbf{do}\\
+\hspace*{1em} $B\gets\textsc{ChooseSupport}(R,k)$; $U\gets R\setminus B$.\\
+\hspace*{1em} Precompute $F_A,E[A],D[A]$ for every $A\subseteq B$.\\
+\hspace*{1em} \textsc{Visit}$(U,B,0,\varnothing)$; $R\gets U$.\\
+Add histogram of $G[R]$ by pure SCT (including the empty clique).\\
+Expand $\Gamma$ by Equation~\eqref{eq:bins}.
+\medskip
+
+\noindent\textbf{Procedure} \textsc{Visit}$(C,A,h,P)$\\
+\textbf{if} $A=\varnothing$ \textbf{then return}.\\
+$C\gets C\cap D[A]$.\\
+\textbf{if} $C=\varnothing$ \textbf{then} evaluate leaf with chosen kernel; return.\\
+$v\gets\arg\max_{v\in C}|N(v)\cap C|$.\\
+\textsc{Visit}$(C\cap N(v),A,h,P\cup\{v\})$.\\
+$W\gets C$.\\
+\textbf{for each} $u\in C\setminus(N(v)\cup\{v\})$ in order \textbf{do}\\
+\hspace*{1em} \textsc{Visit}$(W\cap N(u),A\cap N_B(u),h+1,P)$.\\
+\hspace*{1em} $W\gets W\setminus\{u\}$.
+\end{quote}
+
+\section{Worked Example and Stress Construction}\label{sec:example}
+Consider the four-cycle with support $B=\{b_1,b_2\}$ and exterior $U=\{p_1,p_2\}$. Edges are $b_1b_2$, $p_1p_2$, $b_1p_2$, and $b_2p_1$. The exterior is a clique, so its SCT can represent all four subsets by a single leaf with $H=\varnothing$, $P=U$, and $A=B$. The support table gives $F_B=1+2x+x^2$, singleton rows $1+x$, and empty row $1$. Table~\ref{tab:example} computes the identical leaf in both directions. Adding the exterior-only polynomial $(1+x)^2$ gives $1+4x+4x^2$, as expected for a four-cycle. Optional vertices are therefore not necessarily universally compatible.
+
+\begin{table}[h]
+\caption{Direct and transformed evaluation on the four-cycle.}
+\label{tab:example}
+\centering
+\begin{tabular}{lll}
+\toprule
+Direct exterior choice & Feasible support & Contribution\\
+\midrule
+$\varnothing$ & $\{b_1,b_2\}$ & $2x+x^2$\\
+$\{p_1\}$ & $\{b_2\}$ & $x^2$\\
+$\{p_2\}$ & $\{b_1\}$ & $x^2$\\
+$\{p_1,p_2\}$ & $\varnothing$ & $0$\\
+\midrule
+Transformed support choice & Compatible optional & Contribution\\
+$\{b_1\}$ & $\{p_2\}$ & $x(1+x)$\\
+$\{b_2\}$ & $\{p_1\}$ & $x(1+x)$\\
+$\{b_1,b_2\}$ & $\varnothing$ & $x^2$\\
+\midrule
+\multicolumn{2}{l}{Sum (either direction)} & $2x+3x^2$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Adversarial optional chains}
+To separate the kernels' performance, construct $k$ support vertices $b_i$ and an exterior clique consisting of disjoint groups $G_i$ of $r$ vertices each. Every exterior vertex in $G_i$ is adjacent to all support vertices except $b_i$. With a support chosen as planted, one long optional path contains $kr$ vertices. If the support is independent, its feasible nonempty cliques are just the $k$ singletons. The full graph polynomial is independently
+\begin{equation}
+ \poly_G(x)=(1+x)^{kr}+kx(1+x)^{(k-1)r}.
+ \label{eq:advind}
+\end{equation}
+If the support is complete, the polynomial becomes $((1+x)^r+x)^k$, since a choice of $b_i$ excludes its whole exterior group and otherwise all group vertices are free.
+
+For the current ungrouped direct recurrence with contiguous groups, each group has $r$ ways to first include one of its vertices (thereby removing $b_i$ and freeing the rest of the group) and one way to exclude the group. With nonempty mask enforcement, $r^k$ cases in which all support vertices are removed collapse; the main leaf has $(r+1)^k-r^k$ terminal calls and a full binary tree of $2((r+1)^k-r^k)-1$ calls for $k\ge2$. The transformed kernel visits just $k$ support cliques for independent $B$ or $2^k-1$ for complete $B$. This is an analysis of the current traversal order and kernel, not a lower bound against all possible direct methods: grouping identical compatibility masks would substantially change the recurrence. At $k=20,r=4$, the main independent-support leaf has a predicted $188{,}535{,}840{,}025{,}697$ direct calls versus 20 transformed visits. Conversely, if optional vertices have identical universal compatibility, both kernels use the shared shortcut; raw path length alone does not determine the winner.
+
+\section{Experimental Methodology}\label{sec:exp}
+\subsection{Implementation and comparisons}
+The C++20 implementation uses fixed-width bitsets, compact rows and integer counts. The narrow engine supports 120 vertices with 128-bit masks and counts; a four-word engine supports 256 vertices with checked 256-bit counts. For $n>0$, each coefficient is at most $\binom{n}{\lfloor n/2\rfloor}$, strictly below $2^n$. Thus 256-bit counts suffice for every supported input; totals are evaluated in Python. Support coefficients and offsets use 32 bits. All matched modes use the wide engine for $n>120$.
+
+The principal reference (\texttt{pure}) is an independent bitset implementation of Pivoter using the same pivot recurrence, binomial buckets and arithmetic, with degeneracy-ordered roots. Degeneracy ordering repeatedly removes a minimum-degree residual vertex, bounding each vertex's later-neighbor set by the graph degeneracy. This controls for arithmetic and pivot implementation. We additionally compare a selected subset with the supplied Pivoter source implementation (\texttt{reference}), whose floating-point counts are checked in the range represented exactly by the matched output. It uses its own build and graph handling, so the comparison is implementation-level, not a controlled attribution of speedup. Earlier experiments retain the compact block solver with explicit exterior enumeration as a secondary historical comparison.
+
+All measured programs are single-threaded, compiled on Linux using GCC 14.2.0 with \texttt{-O3 -march=native} for our C++ engines and the reference's provided Makefile flags. The host exposes nine logical CPUs on an Intel Xeon Platinum 8370C at 2.80 GHz and approximately 9.7 GiB of RAM, without swap. Timings use a native measurement wrapper around the full subprocess, including parsing, selection and table creation. Peak resident memory is retrieved through \texttt{wait4}. Earlier short pilots used different cutoffs and are labeled separately. The extended suite executes independent single-threaded trials on pinned logical CPUs concurrently; shared cache, memory bandwidth and host scheduling can affect absolute times and ratios. Selected comparisons were repeated three times to show timing variation. These are screening measurements rather than statistically controlled final publication benchmarks. Every extended trial has a 600-s external wall limit. A timeout is censored, not a measured completion time.
+
+\subsection{Input suite and validity}
+\begin{itemize}
+\item \textbf{Original DIMACS:} 15 binary files retrieved from the Second DIMACS Challenge archive \cite{dimacs}, converted from its triangular bit representation to zero-indexed edge lists. Header dimensions, edge count and SHA-256 provenance are retained. The suite spans Brock, Hamming, Johnson, MANN, Keller and C-fat families, extending the earlier synthetic experiments. Published clique numbers are cross-checked against the benchmark listing \cite{npbench}.
+\item \textbf{Additional dense benchmark:} the recognized $C125.9$ instance from the public benchmark mirror \cite{npbench}; the listed clique-size lower bound is not asserted to be an exact optimum.
+\item \textbf{Network subgraphs:} from the SNAP Enron email graph (36,692 vertices and 183,831 edges) \cite{snap,leskovec2009}, we extract three deterministic induced subgraphs: the 120 and 256 highest global-degree vertices, and a 200-vertex max-degree hub ego sample. These are genuine subgraphs, not a full-network evaluation. Vertex IDs and source hashes are supplied.
+\item \textbf{Synthetic families:} seeded Erdős--Rényi graphs, shuffled Moon--Moser complete multipartite graphs, and the constructed optional-chain graphs of Section~\ref{sec:example}. The Moon--Moser graph with $3t$ vertices in independent triplets has polynomial $(1+3x)^t$. Our stress graphs vary support budget and cross-mask patterns.
+\end{itemize}
+For the 600-s main DIMACS comparison, budget 12 is used on instances of at most 120 vertices, and 16 on wider inputs; the Moon--Moser experiment uses 24. We evaluate direct and transformed separately on the six smaller DIMACS graphs and the three Enron samples; larger DIMACS graphs compare adaptive to pure, and selected reference timings are recorded. We use $k=20$ on $C125.9$. These choices reflect memory and available experimental resources; they are not fitted optimal per-instance budgets.
+
+\subsection{Correctness checking}
+The narrow implementation passed 6,844 checks on 1,196 small labeled or seeded graphs (all simple graphs through five vertices, plus random graphs through 16 vertices), including brute-force histogram checks and mode agreement. The wide implementation passed 465 additional checks, including randomized brute-force tests and closed-form graph families crossing word boundaries up to 256 vertices. We verify $c_0,c_1,c_2$, independent closed forms where available, and equality of full coefficient vectors across completed modes on identical inputs. The DIMACS clique-number checks provide additional external evidence, but alone cannot certify the entire histogram. Agreement is not independent proof in every case because our modes share some code. Raw histograms and hashes are retained; timed-out runs have no certified output. The final suite has 90 trial records: 87 complete and three timeout; all completed histograms on each instance agree.
+
+\section{Results}\label{sec:results}
+\subsection{Prior kernel ablation and dense synthetic graphs}
+A first pilot contrasted pure SCT, repeated-table exterior enumeration and the hybrid on selected difficult dense inputs. On a shuffled 69-vertex Moon--Moser graph, the adaptive variant with budget 20 had a median 3.477 s across three runs; the matched pure SCT and old block-25 solver exceeded the pilot's 20-s cap in a separate screen. On the 85-vertex random graph of density approximately 0.933, the adaptive budget-20 median was 6.299 s, compared with one pure run of 7.890 s; this is preliminary evidence rather than a controlled speedup estimate. Large budgets are expensive: peak resident memory at budget 20 was approximately 82 MiB versus about 2.8 GiB at budget 25 in the earlier tests.
+
+\input{pilot_table.tex}
+Table~\ref{tab:pilot} isolates the leaf kernels in an earlier 120-s screening experiment. The direct and adaptive approaches completed four cases where transformed evaluation timed out. On ER100 at density 0.88, transformed visited approximately 13.58 billion support cliques across leaves, compared with 1.19 billion direct states; adaptive selected a mixture. This identifies the practical drawback of the transformed formulation: the algebraic identity avoids expensive convolution, but repeated enumeration of support cliques is still costly. On ER120 at density 0.80 the direction reverses, and support-clique expansion is competitive; a separate repeat measured about 4.37 s transformed and 6.12 s direct. Smaller cases exhibit timing noise and shared overhead.
+
+\subsection{Constructed optional chains}
+\input{adversarial_table.tex}
+The constructed instances in Table~\ref{tab:stress} choose low-degree support vertices to retain the planted masks. A long optional chain with partial compatibility strongly favors the transformed kernel when the support is independent. For the 100-vertex independent-support case at budget 12, direct needed about 455 million states across all leaves, versus 140 transformed visits. It completed in 5.86 s, while transformed completed in 6.8 ms (approximately 862 times faster in this screening run). For budgets 16--24 the direct implementation did not complete within 120 s. A complete-support variant also favors the transform, although the transformed cost grows with the number of support cliques. The hybrid generally follows the cheaper search regime, but incurs selection and branch overhead. A different support selector can eliminate the intended stress: selecting exterior clique vertices can turn most pivots into universal choices. Therefore the constructed advantage is structural and conditional, not a representative average speedup.
+\begin{figure}[t]
+\centering
+\includegraphics[width=.88\linewidth]{adversarial.pdf}
+\caption{Runtime on the planted independent-support adversarial graph (100 vertices). Missing direct completions are shown at the 120-s cutoff with upward triangles. Increasing budget also increases preprocessing cost; the transformed kernel's advantage is largest when optional branching dominates.}
+\Description{Log-scale runtime by support budget, with direct rising to the timeout limit and transformed and adaptive remaining below it.}
+\label{fig:stress}
+\end{figure}
+
+\subsection{Extended benchmark with a 600-s cutoff}
+\input{dimacs_table.tex}
+\input{extended_text.tex}
+\input{extra_table.tex}
+\input{repeat_table.tex}
+\input{small_table.tex}
+On the sparse Enron subgraphs, the matched pure solver was faster than adaptive in each case. The support polynomial infrastructure incurs fixed overhead when the ordinary pivot search is already small. The 256-vertex subgraph, with 18,130,857 cliques including the empty clique, exposes the overhead of the wider tables. The six smaller DIMACS cases (Table~\ref{tab:small}) likewise favor different kernels at the same budget.
+
+\section{Discussion and Limitations}\label{sec:discussion}
+\textbf{RQ1.} Support-set precomputation can reuse a large number of compatible completions, enabling gains on selected high-output cases and avoiding explicit enumeration. The main constraints are exponential memory and preprocessing, and the possibility that an exterior SCT leaf must perform substantial extra work. In the recognized benchmark set, ordinary Pivoter remains a strong baseline. The hybrid should be considered a complementary strategy, not an unconditional replacement.
+
+\textbf{RQ2.} The transformed approach is not a generic fast polynomial convolution implementation; it is the closed form of the transform evaluation for clique-supported masks. Its work is proportional to the number of feasible support cliques, while the direct kernel exploits compatibility simplification and table reuse. The adversarial family shows that optional recursion can be vastly more expensive even though the SCT itself is compact. In typical dense instances the opposite regime often occurs. Budget alone does not predict the winner: the distribution of cross masks, support density, and number of partial optional vertices after simplification matter. The local heuristic is attractive because it is cheap and exact irrespective of its prediction, but its relative runtime can be worse than a fixed mode.
+
+\textbf{RQ3.} The expanded experiments provide external validation on original benchmark files and genuine network-induced subgraphs. They do not establish that the hybrid broadly dominates prior work. Results depend on graph structure, support heuristic and memory budget. DIMACS maximum-clique difficulty need not predict counting hardness. The wide engine is limited to 256 vertices, and the concurrent screening timings do not support statistical significance claims. An eventual publication should repeat all comparisons under exclusive-core or controlled-machine execution, systematically vary budgets, use full real-world networks with scalable bitsets, and compare additional exact all-size counting baselines. Novelty also merits a dedicated systematic literature review.
+
+\subsection{Future work}
+Several directions emerge directly from the leaf identities. First, the direct recursion can group vertices sharing the same nontrivial cross mask $M$, replacing single choices by an exclude term and an aggregate include term weighted by $(1+x)^r-1$. This can remove the artificial branching in the planted examples, but requires efficient polynomial or bucket handling and has not been implemented. Second, support selection could incorporate coloring bounds, projected cross-mask entropy, expected partial pivots or sample SCT work, rather than considering only small exterior cliques. Third, a calibrated model could compare estimated visited states, table row lengths and memory locality, or choose pure SCT before paying for support tables. Fourth, a hybrid stopping rule can cut off SCT recursion when the residual has roughly 20 vertices and solve a family of support-mask queries using a small dynamic program with incremental updates. A bottom-up method reusing compatible families across shared subproblems is also worth investigating; the present algorithm aggregates leaves but does not memoize or construct an SCT from the support side. These ideas remain untested.
+
+\section{Conclusion}
+We presented a repeated support-set decomposition for exact clique histograms that replaces explicit exterior enumeration by a succinct clique tree. A polynomial-valued AND convolution derives a dual support-clique kernel whose transformed product reduces to a single compatibility count. A direct recurrence instead branches on nontrivial optional choices and reuses precomputed subset rows. Their mathematical equivalence enables adaptive selection and highlights why either may fail on different graph families. Exact histogram agreement, closed-form checks, and experiments on original DIMACS instances and real-network subgraphs support the implementation's correctness. The extended evaluation is deliberately comparative: the resulting method is promising for specific high-output structures, while pure Pivoter often remains preferable. Structural prediction of when to use support tables is the main open direction.
+
+\section*{Artifact availability}
+The accompanying artifact includes source, benchmark inputs and provenance, per-run coefficient vectors, validation and benchmark scripts, LaTeX and local Git history; it is not ACM-evaluated.
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references}
+\end{document}

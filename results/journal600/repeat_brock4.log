@@ -1,0 +1,6 @@
+dimacs_brock200_4.edges      adaptive   k=16 run=1 COMPLETE        8604.44 ms  10.8 MiB
+dimacs_brock200_4.edges      adaptive   k=16 run=2 COMPLETE        7426.74 ms  10.8 MiB
+dimacs_brock200_4.edges      adaptive   k=16 run=3 COMPLETE       12095.26 ms  10.8 MiB
+dimacs_brock200_4.edges      pure       k= 0 run=1 COMPLETE        8661.65 ms  4.3 MiB
+dimacs_brock200_4.edges      pure       k= 0 run=2 COMPLETE        8569.35 ms  4.3 MiB
+dimacs_brock200_4.edges      pure       k= 0 run=3 COMPLETE        6746.97 ms  4.3 MiB

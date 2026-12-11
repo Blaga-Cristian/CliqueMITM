@@ -1,0 +1,224 @@
+%%% -*-BibTeX-*-
+%%% Do NOT edit. File created by BibTeX with style
+%%% ACM-Reference-Format-Journals [18-Jan-2012].
+
+\begin{thebibliography}{14}
+
+%%% ====================================================================
+%%% NOTE TO THE USER: you can override these defaults by providing
+%%% customized versions of any of these macros before the \bibliography
+%%% command.  Each of them MUST provide its own final punctuation,
+%%% except for \shownote{} and \showURL{}.  The latter does
+%%% not use final punctuation, in order to avoid confusing it with
+%%% the Web address.
+%%%
+%%% To suppress output of a particular field, define its macro to expand
+%%% to an empty string, or better, \unskip, like this:
+%%%
+%%% \newcommand{\showURL}[1]{\unskip}   % LaTeX syntax
+%%%
+%%% \def \showURL #1{\unskip}           % plain TeX syntax
+%%%
+%%% ====================================================================
+
+\ifx \showCODEN    \undefined \def \showCODEN     #1{\unskip}     \fi
+\ifx \showISBNx    \undefined \def \showISBNx     #1{\unskip}     \fi
+\ifx \showISBNxiii \undefined \def \showISBNxiii  #1{\unskip}     \fi
+\ifx \showISSN     \undefined \def \showISSN      #1{\unskip}     \fi
+\ifx \showLCCN     \undefined \def \showLCCN      #1{\unskip}     \fi
+\ifx \shownote     \undefined \def \shownote      #1{#1}          \fi
+\ifx \showarticletitle \undefined \def \showarticletitle #1{#1}   \fi
+\ifx \showURL      \undefined \def \showURL       {\relax}        \fi
+% The following commands are used for tagged output and should be
+% invisible to TeX
+\providecommand\bibfield[2]{#2}
+\providecommand\bibinfo[2]{#2}
+\providecommand\natexlab[1]{#1}
+\providecommand\showeprint[2][]{arXiv:#2}
+\makeatletter
+\@ifundefined{NAT@parse@date}{}{\let\NAT@parse@date@orig\NAT@parse@date}
+\@ifundefined{NAT@parse@date}{}{\def\NAT@parse@date#1#2#3#4#5#6@@{\NAT@parse@date@orig#1#2#3#4#5#6@@\def\NAT@tempyear{0000}\def\NAT@tempexlab{{?}}\ifx\NAT@year\NAT@tempyear\ifx\NAT@exlab\NAT@tempexlab\def\NAT@date{[n.\,d.]}\else\edef\NAT@date{[n.\,d.]\NAT@exlab}\fi\fi}}
+\makeatother
+
+\bibitem[Bron and Kerbosch(1973)]%
+        {bron1973}
+\bibfield{author}{\bibinfo{person}{Coen Bron} {and} \bibinfo{person}{Joep
+  Kerbosch}.} \bibinfo{year}{1973}\natexlab{}.
+\newblock \showarticletitle{Algorithm 457: Finding All Cliques of an Undirected
+  Graph}.
+\newblock \bibinfo{journal}{\emph{Commun. ACM}} \bibinfo{volume}{16},
+  \bibinfo{number}{9} (\bibinfo{year}{1973}), \bibinfo{pages}{575--577}.
+\newblock
+\href{https://doi.org/10.1145/362342.362367}{doi:\nolinkurl{10.1145/362342.362367}}
+
+
+\bibitem[Chiba and Nishizeki(1985)]%
+        {chiba1985}
+\bibfield{author}{\bibinfo{person}{Norishige Chiba} {and}
+  \bibinfo{person}{Takao Nishizeki}.} \bibinfo{year}{1985}\natexlab{}.
+\newblock \showarticletitle{Arboricity and Subgraph Listing Algorithms}.
+\newblock \bibinfo{journal}{\emph{SIAM J. Comput.}} \bibinfo{volume}{14},
+  \bibinfo{number}{1} (\bibinfo{year}{1985}), \bibinfo{pages}{210--223}.
+\newblock
+\href{https://doi.org/10.1137/0214017}{doi:\nolinkurl{10.1137/0214017}}
+
+
+\bibitem[Danisch et~al\mbox{.}(2018)]%
+        {danisch2018}
+\bibfield{author}{\bibinfo{person}{Maximilien Danisch}, \bibinfo{person}{Oana
+  Balalau}, {and} \bibinfo{person}{Mauro Sozio}.}
+  \bibinfo{year}{2018}\natexlab{}.
+\newblock \showarticletitle{Listing k-Cliques in Large Real-World Graphs}. In
+  \bibinfo{booktitle}{\emph{Proceedings of the 2018 World Wide Web
+  Conference}}. \bibinfo{pages}{589--598}.
+\newblock
+\href{https://doi.org/10.1145/3178876.3186125}{doi:\nolinkurl{10.1145/3178876.3186125}}
+
+
+\bibitem[{DIMACS}(0000)]%
+        {dimacs}
+\bibfield{author}{\bibinfo{person}{{DIMACS}}.}
+  \bibinfo{year}{[n.\,d.]}\natexlab{}.
+\newblock \bibinfo{title}{Second DIMACS Implementation Challenge: Clique
+  Benchmark Graphs}.
+\newblock
+\urldef\tempurl%
+\url{https://archive.dimacs.rutgers.edu/pub/challenge/graph/benchmarks/clique/}
+\showURL{%
+\tempurl}
+\newblock
+\shownote{Original binary graph files}.
+
+
+\bibitem[Eppstein et~al\mbox{.}(2010)]%
+        {eppstein2010}
+\bibfield{author}{\bibinfo{person}{David Eppstein}, \bibinfo{person}{Maarten
+  Löffler}, {and} \bibinfo{person}{Darren Strash}.}
+  \bibinfo{year}{2010}\natexlab{}.
+\newblock \bibinfo{title}{Listing All Maximal Cliques in Sparse Graphs in
+  Near-optimal Time}.
+\newblock \bibinfo{howpublished}{arXiv:1009.0088}.
+\newblock
+\urldef\tempurl%
+\url{https://arxiv.org/abs/1009.0088}
+\showURL{%
+\tempurl}
+
+
+\bibitem[Jain and Seshadhri(2020)]%
+        {jain2020}
+\bibfield{author}{\bibinfo{person}{Shweta Jain} {and} \bibinfo{person}{C.
+  Seshadhri}.} \bibinfo{year}{2020}\natexlab{}.
+\newblock \showarticletitle{The Power of Pivoting for Exact Clique Counting}.
+  In \bibinfo{booktitle}{\emph{Proceedings of the 13th International Conference
+  on Web Search and Data Mining (WSDM)}}. \bibinfo{publisher}{ACM},
+  \bibinfo{pages}{268--276}.
+\newblock
+\href{https://doi.org/10.1145/3336191.3371839}{doi:\nolinkurl{10.1145/3336191.3371839}}
+
+
+\bibitem[Leskovec et~al\mbox{.}(2009)]%
+        {leskovec2009}
+\bibfield{author}{\bibinfo{person}{Jure Leskovec}, \bibinfo{person}{Kevin~J.
+  Lang}, \bibinfo{person}{Anirban Dasgupta}, {and} \bibinfo{person}{Michael~W.
+  Mahoney}.} \bibinfo{year}{2009}\natexlab{}.
+\newblock \showarticletitle{Community Structure in Large Networks: Natural
+  Cluster Sizes and the Absence of Large Well-Defined Clusters}.
+\newblock \bibinfo{journal}{\emph{Internet Mathematics}} \bibinfo{volume}{6},
+  \bibinfo{number}{1} (\bibinfo{year}{2009}), \bibinfo{pages}{29--123}.
+\newblock
+\href{https://doi.org/10.1080/15427951.2009.10129177}{doi:\nolinkurl{10.1080/15427951.2009.10129177}}
+
+
+\bibitem[Moon and Moser(1965)]%
+        {moon1965}
+\bibfield{author}{\bibinfo{person}{J.~W. Moon} {and} \bibinfo{person}{L.
+  Moser}.} \bibinfo{year}{1965}\natexlab{}.
+\newblock \showarticletitle{On Cliques in Graphs}.
+\newblock \bibinfo{journal}{\emph{Israel Journal of Mathematics}}
+  \bibinfo{volume}{3} (\bibinfo{year}{1965}), \bibinfo{pages}{23--28}.
+\newblock
+\href{https://doi.org/10.1007/BF02760024}{doi:\nolinkurl{10.1007/BF02760024}}
+
+
+\bibitem[{NPBench}(0000)]%
+        {npbench}
+\bibfield{author}{\bibinfo{person}{{NPBench}}.}
+  \bibinfo{year}{[n.\,d.]}\natexlab{}.
+\newblock \bibinfo{title}{Maximum Clique Benchmark Instances}.
+\newblock
+\urldef\tempurl%
+\url{https://npbench.roars.dev/clique.html}
+\showURL{%
+\tempurl}
+\newblock
+\shownote{Benchmark metadata, reported clique numbers and graph mirror}.
+
+
+\bibitem[Prosser(2012)]%
+        {prosser2012}
+\bibfield{author}{\bibinfo{person}{Patrick Prosser}.}
+  \bibinfo{year}{2012}\natexlab{}.
+\newblock \showarticletitle{Exact Algorithms for Maximum Clique: A
+  Computational Study}.
+\newblock \bibinfo{journal}{\emph{Algorithms}} \bibinfo{volume}{5},
+  \bibinfo{number}{4} (\bibinfo{year}{2012}), \bibinfo{pages}{545--587}.
+\newblock
+\href{https://doi.org/10.3390/a5040545}{doi:\nolinkurl{10.3390/a5040545}}
+
+
+\bibitem[{Stanford Network Analysis Project}(0000)]%
+        {snap}
+\bibfield{author}{\bibinfo{person}{{Stanford Network Analysis Project}}.}
+  \bibinfo{year}{[n.\,d.]}\natexlab{}.
+\newblock \bibinfo{title}{Enron Email Communication Network}.
+\newblock
+\urldef\tempurl%
+\url{https://snap.stanford.edu/data/email-Enron.html}
+\showURL{%
+\tempurl}
+
+
+\bibitem[tdjey33(0000)]%
+        {tdjey33}
+\bibfield{author}{\bibinfo{person}{tdjey33}.}
+  \bibinfo{year}{[n.\,d.]}\natexlab{}.
+\newblock \bibinfo{title}{Number of Cliques in a Graph in {$O(2^{n/2})$}}.
+\newblock \bibinfo{howpublished}{Codeforces algorithmic exposition}.
+\newblock
+\urldef\tempurl%
+\url{https://codeforces.com/blog/entry/140093}
+\showURL{%
+\tempurl}
+\newblock
+\shownote{Non-peer-reviewed online exposition}.
+
+
+\bibitem[Tomita et~al\mbox{.}(2006)]%
+        {tomita2006}
+\bibfield{author}{\bibinfo{person}{Etsuji Tomita}, \bibinfo{person}{Akira
+  Tanaka}, {and} \bibinfo{person}{Haruhisa Takahashi}.}
+  \bibinfo{year}{2006}\natexlab{}.
+\newblock \showarticletitle{The Worst-Case Time Complexity for Generating All
+  Maximal Cliques and Computational Experiments}.
+\newblock \bibinfo{journal}{\emph{Theoretical Computer Science}}
+  \bibinfo{volume}{363}, \bibinfo{number}{1} (\bibinfo{year}{2006}),
+  \bibinfo{pages}{28--42}.
+\newblock
+\href{https://doi.org/10.1016/j.tcs.2006.06.015}{doi:\nolinkurl{10.1016/j.tcs.2006.06.015}}
+
+
+\bibitem[Çalmaz and Bostanoğlu(2024)]%
+        {calmaz2024}
+\bibfield{author}{\bibinfo{person}{Büşra Çalmaz} {and}
+  \bibinfo{person}{Belgin~Ergenç Bostanoğlu}.}
+  \bibinfo{year}{2024}\natexlab{}.
+\newblock \showarticletitle{{k}-Clique Counting on Large Scale-Graphs: A
+  Survey}.
+\newblock \bibinfo{journal}{\emph{PeerJ Computer Science}}
+  \bibinfo{volume}{10} (\bibinfo{year}{2024}), \bibinfo{pages}{e2501}.
+\newblock
+\href{https://doi.org/10.7717/peerj-cs.2501}{doi:\nolinkurl{10.7717/peerj-cs.2501}}
+
+
+\end{thebibliography}
