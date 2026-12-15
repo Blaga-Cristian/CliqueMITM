@@ -1,0 +1,10 @@
+dimacs_brock200_4.edges ['clique3', 'degree', 'input'] 1 COMPLETE 23919.708 21077.835
+dimacs_brock200_4.edges ['clique3', 'support-tie', 'input'] 1 COMPLETE 27515.464 24136.63
+dimacs_brock200_4.edges ['clique3', 'filtered-lookahead', 'input'] 1 COMPLETE 29133.142 28189.529
+ER100_p88_s88100.edges ['clique3', 'degree', 'input'] 1 COMPLETE 86424.33 79277.985
+dimacs_brock200_4.edges ['clique3', 'support-tie', 'input'] 2 COMPLETE 19685.896 19679.395
+dimacs_brock200_4.edges ['clique3', 'degree', 'input'] 2 COMPLETE 15241.032 15232.843
+ER100_p88_s88100.edges ['clique3', 'optional-cost', 'input'] 1 COMPLETE 31820.764 31756.235
+dimacs_brock200_4.edges ['clique3', 'filtered-lookahead', 'input'] 2 COMPLETE 16783.682 16778.681
+dimacs_brock200_4.edges ['clique3', 'degree', 'input'] 3 COMPLETE 11740.809 11737.656
+ER100_p88_s88100.edges ['clique3', 'filtered-lookahead', 'input'] 1 COMPLETE 38747.432 38662.029

@@ -1,0 +1,1 @@
+PASS 218 trial records; 214 completed exact histograms; 4 genuine timeout records; all input SHA-256 hashes and support signatures matched.

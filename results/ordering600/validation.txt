@@ -1,0 +1,1 @@
+PASS 2704 exact histogram checks across 28 graphs; all selector/pivot/layout combinations on seeded small graphs; multiword boundaries to n=256; support signatures invariant across layouts and pivots.

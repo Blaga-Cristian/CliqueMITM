@@ -1,0 +1,151 @@
+Launching 149 trials on CPUs [0, 1, 2, 3, 4, 5, 6, 7, 8], cap 600.0s
+  1/149 moon_69_shuffle_11.edges            clique3   degree        input              COMPLETE             13.264s wall   11.713s CPU
+  2/149 moon_69_shuffle_11.edges            clique3   degree        reverse-degeneracy COMPLETE             13.331s wall   11.806s CPU
+  3/149 moon_69_shuffle_11.edges            clique3   hold-cost     input              COMPLETE              8.844s wall    7.588s CPU
+  4/149 moon_69_shuffle_11.edges            clique3   degree        coloring           COMPLETE             11.752s wall   10.256s CPU
+  5/149 moon_69_shuffle_11.edges            clique3   degree        degeneracy         COMPLETE              7.889s wall    6.954s CPU
+  6/149 moon_69_shuffle_11.edges            clique3   optional-cost input              COMPLETE              8.537s wall    7.519s CPU
+  7/149 moon_69_shuffle_11.edges            coloring  degree        input              COMPLETE              8.333s wall    7.332s CPU
+  8/149 moon_81_shuffle_62026.edges         clique3   degree        input              COMPLETE            130.304s wall  117.272s CPU
+  9/149 moon_81_shuffle_62026.edges         coloring  degree        input              COMPLETE            130.634s wall  117.234s CPU
+ 10/149 moon_69_shuffle_11.edges            clique3   support-tie   input              COMPLETE              7.802s wall    6.987s CPU
+ 11/149 ER100_p88_s88100.edges              high      degree        input              COMPLETE             43.215s wall   38.359s CPU
+ 12/149 ER100_p88_s88100.edges              clique3   degree        input              COMPLETE             38.341s wall   33.930s CPU
+ 13/149 ER100_p88_s88100.edges              coloring  degree        input              COMPLETE             34.008s wall   29.908s CPU
+ 14/149 ER100_p88_s88100.edges              clique3   degree        reverse-degeneracy COMPLETE             43.650s wall   38.435s CPU
+ 15/149 dimacs_brock200_1.edges             clique3   degree        input              COMPLETE            235.317s wall  210.168s CPU
+ 16/149 ER100_p88_s88100.edges              clique3   degree        degeneracy         COMPLETE             29.606s wall   26.410s CPU
+ 17/149 ER100_p88_s88100.edges              clique3   hold-cost     input              COMPLETE             26.640s wall   23.556s CPU
+ 18/149 ER100_p88_s88100.edges              clique3   degree        coloring           COMPLETE             47.310s wall   31.797s CPU
+ 19/149 ER100_p88_s88100.edges              peel      degree        input              COMPLETE             87.291s wall   77.753s CPU
+ 20/149 ER100_p88_s88100.edges              clique3   optional-cost input              COMPLETE             21.643s wall   19.336s CPU
+ 21/149 ER100_p88_s88100.edges              clique3   support-tie   input              COMPLETE             28.757s wall   25.663s CPU
+ 22/149 dimacs_hamming8-4.edges             high      degree        input              COMPLETE             14.999s wall   13.491s CPU
+ 23/149 ER100_p88_s88100.edges              low       degree        input              COMPLETE             18.685s wall   16.730s CPU
+ 24/149 dimacs_hamming8-4.edges             clique3   degree        degeneracy         COMPLETE             14.730s wall   13.324s CPU
+ 25/149 dimacs_hamming8-4.edges             clique3   degree        reverse-degeneracy COMPLETE             14.520s wall   13.057s CPU
+ 26/149 dimacs_hamming8-4.edges             clique3   hold-cost     input              COMPLETE             18.558s wall   16.614s CPU
+ 27/149 dimacs_hamming8-4.edges             coloring  degree        input              COMPLETE             15.692s wall   14.209s CPU
+ 28/149 dimacs_hamming8-4.edges             clique3   degree        coloring           COMPLETE             15.259s wall   13.621s CPU
+ 29/149 dimacs_hamming8-4.edges             clique3   support-tie   input              COMPLETE             16.978s wall   15.201s CPU
+ 30/149 dimacs_hamming8-4.edges             peel      degree        input              COMPLETE             12.346s wall   11.117s CPU
+ 31/149 dimacs_hamming8-4.edges             clique3   degree        input              COMPLETE             16.145s wall   14.557s CPU
+ 32/149 dimacs_hamming8-4.edges             low       degree        input              COMPLETE             14.637s wall   13.066s CPU
+ 33/149 dimacs_brock200_4.edges             clique3   degree        reverse-degeneracy COMPLETE              9.323s wall    8.324s CPU
+ 34/149 dimacs_brock200_4.edges             clique3   support-tie   input              COMPLETE             10.067s wall    9.095s CPU
+ 35/149 dimacs_brock200_4.edges             clique3   degree        input              COMPLETE              9.281s wall    8.278s CPU
+ 36/149 dimacs_brock200_4.edges             peel      degree        input              COMPLETE              9.540s wall    8.523s CPU
+ 37/149 dimacs_hamming8-4.edges             clique3   optional-cost input              COMPLETE             25.153s wall   17.117s CPU
+ 38/149 dimacs_brock200_4.edges             clique3   degree        degeneracy         COMPLETE              8.586s wall    7.701s CPU
+ 39/149 dimacs_brock200_4.edges             clique3   optional-cost input              COMPLETE             10.680s wall    9.596s CPU
+ 40/149 dimacs_brock200_4.edges             clique3   degree        coloring           COMPLETE              9.156s wall    8.231s CPU
+ 41/149 dimacs_brock200_4.edges             clique3   hold-cost     input              COMPLETE             11.706s wall   10.541s CPU
+ 42/149 dimacs_brock200_4.edges             low       degree        input              COMPLETE             17.072s wall   10.207s CPU
+ 43/149 dimacs_brock200_4.edges             high      degree        input              COMPLETE              9.259s wall    8.240s CPU
+ 44/149 rand_85_093_9301.edges              low       degree        input              COMPLETE             16.101s wall   14.248s CPU
+ 45/149 dimacs_brock200_4.edges             coloring  degree        input              COMPLETE             19.904s wall    9.916s CPU
+ 46/149 rand_85_093_9301.edges              clique3   degree        degeneracy         COMPLETE             10.099s wall    8.930s CPU
+ 47/149 rand_85_093_9301.edges              clique3   optional-cost input              COMPLETE              8.281s wall    7.353s CPU
+ 48/149 dimacs_brock200_1.edges             clique3   support-tie   input              COMPLETE            430.563s wall  381.133s CPU
+ 49/149 rand_85_093_9301.edges              clique3   hold-cost     input              COMPLETE             10.034s wall    8.998s CPU
+ 50/149 rand_85_093_9301.edges              coloring  degree        input              COMPLETE             40.825s wall   36.340s CPU
+ 51/149 rand_85_093_9301.edges              clique3   degree        reverse-degeneracy COMPLETE             12.754s wall   11.476s CPU
+ 52/149 rand_85_093_9301.edges              clique3   degree        input              COMPLETE             10.739s wall    9.563s CPU
+ 53/149 rand_85_093_9301.edges              clique3   support-tie   input              COMPLETE             10.452s wall    7.860s CPU
+ 54/149 rand_85_093_9301.edges              clique3   degree        coloring           COMPLETE              9.742s wall    8.657s CPU
+ 55/149 dimacs_brock200_1.edges             clique3   hold-cost     input              COMPLETE            469.310s wall  403.693s CPU
+ 56/149 ER120_p80_s80120.edges              clique3   degree        coloring           COMPLETE              7.858s wall    7.014s CPU
+ 57/149 ER120_p80_s80120.edges              clique3   degree        reverse-degeneracy COMPLETE              8.680s wall    7.683s CPU
+ 58/149 ER120_p80_s80120.edges              clique3   hold-cost     input              COMPLETE             18.305s wall    8.115s CPU
+ 59/149 ER120_p80_s80120.edges              clique3   degree        input              COMPLETE              7.302s wall    6.556s CPU
+ 60/149 rand_85_093_9301.edges              high      degree        input              COMPLETE             60.969s wall   53.961s CPU
+ 61/149 ER120_p80_s80120.edges              peel      degree        input              COMPLETE              9.581s wall    8.637s CPU
+ 62/149 ER120_p80_s80120.edges              clique3   degree        degeneracy         COMPLETE              7.003s wall    6.268s CPU
+ 63/149 ER120_p80_s80120.edges              clique3   support-tie   input              COMPLETE             19.556s wall   17.197s CPU
+ 64/149 ER120_p80_s80120.edges              clique3   optional-cost input              COMPLETE              6.849s wall    6.073s CPU
+ 65/149 ER120_p80_s80120.edges              coloring  degree        input              COMPLETE              7.240s wall    6.449s CPU
+ 66/149 dimacs_brock200_3.edges             high      degree        input              COMPLETE              1.941s wall    1.715s CPU
+ 67/149 dimacs_brock200_3.edges             low       degree        input              COMPLETE              2.446s wall    2.203s CPU
+ 68/149 dimacs_brock200_3.edges             clique3   support-tie   input              COMPLETE              2.298s wall    2.051s CPU
+ 69/149 dimacs_brock200_3.edges             clique3   degree        coloring           COMPLETE              2.485s wall    2.215s CPU
+ 70/149 dimacs_brock200_3.edges             clique3   degree        input              COMPLETE              2.231s wall    1.999s CPU
+ 71/149 dimacs_brock200_3.edges             peel      degree        input              COMPLETE              2.122s wall    1.910s CPU
+ 72/149 dimacs_brock200_3.edges             clique3   optional-cost input              COMPLETE              2.962s wall    2.621s CPU
+ 73/149 dimacs_brock200_3.edges             clique3   degree        degeneracy         COMPLETE              2.145s wall    1.918s CPU
+ 74/149 dimacs_brock200_3.edges             clique3   hold-cost     input              COMPLETE              3.167s wall    2.822s CPU
+ 75/149 ER120_p80_s80120.edges              high      degree        input              COMPLETE             31.197s wall   19.758s CPU
+ 76/149 dimacs_brock200_3.edges             coloring  degree        input              COMPLETE              2.020s wall    1.782s CPU
+ 77/149 ER120_p80_s80120.edges              low       degree        input              COMPLETE             16.393s wall   14.370s CPU
+ 78/149 dimacs_keller4.edges                clique3   support-tie   input              COMPLETE              1.009s wall    0.896s CPU
+ 79/149 dimacs_brock200_3.edges             clique3   degree        reverse-degeneracy COMPLETE              2.616s wall    2.320s CPU
+ 80/149 dimacs_keller4.edges                clique3   degree        degeneracy         COMPLETE              0.968s wall    0.846s CPU
+ 81/149 dimacs_keller4.edges                clique3   degree        coloring           COMPLETE              2.327s wall    2.055s CPU
+ 82/149 dimacs_keller4.edges                coloring  degree        input              COMPLETE              1.891s wall    1.680s CPU
+ 83/149 dimacs_keller4.edges                clique3   degree        input              COMPLETE              0.977s wall    0.878s CPU
+ 84/149 dimacs_keller4.edges                clique3   degree        reverse-degeneracy COMPLETE              1.187s wall    1.047s CPU
+ 85/149 dimacs_keller4.edges                high      degree        input              COMPLETE              0.822s wall    0.745s CPU
+ 86/149 dimacs_keller4.edges                clique3   optional-cost input              COMPLETE              1.396s wall    1.233s CPU
+ 87/149 dimacs_keller4.edges                peel      degree        input              COMPLETE              1.122s wall    1.000s CPU
+ 88/149 dimacs_keller4.edges                clique3   hold-cost     input              COMPLETE              2.707s wall    2.385s CPU
+ 89/149 dimacs_keller4.edges                low       degree        input              COMPLETE              2.687s wall    2.366s CPU
+ 90/149 dimacs_johnson16-2-4.edges          peel      degree        input              COMPLETE              0.937s wall    0.836s CPU
+ 91/149 dimacs_johnson16-2-4.edges          clique3   degree        reverse-degeneracy COMPLETE              0.636s wall    0.563s CPU
+ 92/149 dimacs_johnson16-2-4.edges          clique3   support-tie   input              COMPLETE              0.620s wall    0.544s CPU
+ 93/149 dimacs_johnson16-2-4.edges          coloring  degree        input              COMPLETE              0.557s wall    0.503s CPU
+ 94/149 dimacs_johnson16-2-4.edges          clique3   degree        degeneracy         COMPLETE              1.193s wall    1.054s CPU
+ 95/149 dimacs_johnson16-2-4.edges          clique3   degree        coloring           COMPLETE              0.639s wall    0.559s CPU
+ 96/149 dimacs_johnson16-2-4.edges          high      degree        input              COMPLETE              0.587s wall    0.531s CPU
+ 97/149 dimacs_johnson16-2-4.edges          low       degree        input              COMPLETE              0.596s wall    0.527s CPU
+ 98/149 dimacs_hamming6-2.edges             coloring  degree        input              COMPLETE              0.126s wall    0.113s CPU
+ 99/149 dimacs_johnson16-2-4.edges          clique3   degree        input              COMPLETE              1.109s wall    0.984s CPU
+100/149 dimacs_johnson16-2-4.edges          clique3   optional-cost input              COMPLETE              0.687s wall    0.605s CPU
+101/149 dimacs_hamming6-2.edges             clique3   optional-cost input              COMPLETE              0.185s wall    0.163s CPU
+102/149 dimacs_hamming6-2.edges             high      degree        input              COMPLETE              0.136s wall    0.113s CPU
+103/149 dimacs_hamming6-2.edges             low       degree        input              COMPLETE              0.134s wall    0.119s CPU
+104/149 dimacs_hamming6-2.edges             clique3   degree        reverse-degeneracy COMPLETE              0.128s wall    0.114s CPU
+105/149 dimacs_hamming6-2.edges             clique3   hold-cost     input              COMPLETE              0.150s wall    0.127s CPU
+106/149 dimacs_hamming6-2.edges             clique3   degree        degeneracy         COMPLETE              0.170s wall    0.147s CPU
+107/149 dimacs_hamming6-2.edges             clique3   degree        input              COMPLETE              0.142s wall    0.129s CPU
+108/149 dimacs_johnson16-2-4.edges          clique3   hold-cost     input              COMPLETE              2.797s wall    1.281s CPU
+109/149 dimacs_MANN_a9.edges                clique3   degree        coloring           COMPLETE              0.011s wall    0.010s CPU
+110/149 dimacs_hamming6-2.edges             clique3   degree        coloring           COMPLETE              0.156s wall    0.142s CPU
+111/149 dimacs_MANN_a9.edges                high      degree        input              COMPLETE              0.012s wall    0.011s CPU
+112/149 dimacs_MANN_a9.edges                clique3   hold-cost     input              COMPLETE              0.023s wall    0.009s CPU
+113/149 dimacs_MANN_a9.edges                clique3   optional-cost input              COMPLETE              0.008s wall    0.008s CPU
+114/149 dimacs_MANN_a9.edges                clique3   degree        input              COMPLETE              0.027s wall    0.027s CPU
+115/149 dimacs_MANN_a9.edges                coloring  degree        input              COMPLETE              0.010s wall    0.010s CPU
+116/149 dimacs_MANN_a9.edges                clique3   degree        reverse-degeneracy COMPLETE              0.011s wall    0.010s CPU
+117/149 dimacs_MANN_a9.edges                clique3   support-tie   input              COMPLETE              0.018s wall    0.018s CPU
+118/149 dimacs_MANN_a9.edges                clique3   degree        degeneracy         COMPLETE              0.009s wall    0.009s CPU
+119/149 dimacs_MANN_a9.edges                peel      degree        input              COMPLETE              0.020s wall    0.020s CPU
+120/149 enron_top_degree_256.edges          low       degree        input              COMPLETE              0.022s wall    0.021s CPU
+121/149 dimacs_hamming6-2.edges             clique3   support-tie   input              COMPLETE              0.268s wall    0.119s CPU
+122/149 dimacs_MANN_a9.edges                low       degree        input              COMPLETE              0.156s wall    0.134s CPU
+123/149 enron_top_degree_256.edges          clique3   degree        input              COMPLETE              0.128s wall    0.119s CPU
+124/149 enron_top_degree_256.edges          peel      degree        input              COMPLETE              0.052s wall    0.052s CPU
+125/149 dimacs_hamming6-2.edges             peel      degree        input              COMPLETE              1.093s wall    0.984s CPU
+126/149 enron_top_degree_256.edges          clique3   support-tie   input              COMPLETE              0.215s wall    0.102s CPU
+127/149 enron_top_degree_256.edges          clique3   optional-cost input              COMPLETE              0.147s wall    0.129s CPU
+128/149 enron_top_degree_256.edges          high      degree        input              COMPLETE              0.056s wall    0.056s CPU
+129/149 enron_top_degree_256.edges          clique3   degree        reverse-degeneracy COMPLETE              0.240s wall    0.219s CPU
+130/149 enron_top_degree_256.edges          coloring  degree        input              COMPLETE              0.086s wall    0.069s CPU
+131/149 enron_top_degree_256.edges          clique3   hold-cost     input              COMPLETE              0.130s wall    0.118s CPU
+132/149 adv_optional_independent_b20_r4.edges clique3   degree        reverse-degeneracy COMPLETE              0.041s wall    0.027s CPU
+133/149 adv_optional_independent_b20_r4.edges clique3   degree        coloring           COMPLETE              0.054s wall    0.048s CPU
+134/149 enron_top_degree_256.edges          clique3   degree        coloring           COMPLETE              0.233s wall    0.105s CPU
+135/149 adv_optional_independent_b20_r4.edges clique3   optional-cost input              COMPLETE              0.026s wall    0.026s CPU
+136/149 adv_optional_independent_b20_r4.edges clique3   hold-cost     input              COMPLETE              0.045s wall    0.044s CPU
+137/149 adv_optional_independent_b20_r4.edges clique3   degree        input              COMPLETE              0.027s wall    0.027s CPU
+138/149 rand_85_093_9301.edges              peel      degree        input              COMPLETE             94.322s wall   83.941s CPU
+139/149 adv_optional_independent_b20_r4.edges clique3   degree        degeneracy         COMPLETE              0.056s wall    0.022s CPU
+140/149 adv_optional_independent_b20_r4.edges low       degree        input              COMPLETE              0.005s wall    0.004s CPU
+141/149 adv_optional_independent_b20_r4.edges high      degree        input              COMPLETE              0.019s wall    0.007s CPU
+142/149 adv_optional_independent_b20_r4.edges clique3   support-tie   input              COMPLETE              0.026s wall    0.021s CPU
+143/149 adv_optional_independent_b20_r4.edges peel      degree        input              COMPLETE              0.011s wall    0.004s CPU
+144/149 adv_optional_independent_b20_r4.edges coloring  degree        input              COMPLETE              0.003s wall    0.003s CPU
+145/149 enron_top_degree_256.edges          clique3   degree        degeneracy         COMPLETE              0.204s wall    0.191s CPU
+146/149 moon_69_shuffle_11.edges            low       degree        input              TIMEOUT             600.004s wall  493.357s CPU
+147/149 moon_81_shuffle_62026.edges         peel      degree        input              TIMEOUT             600.099s wall  535.487s CPU
+148/149 moon_69_shuffle_11.edges            high      degree        input              TIMEOUT             600.016s wall  529.711s CPU
+149/149 moon_69_shuffle_11.edges            peel      degree        input              TIMEOUT             600.010s wall  507.730s CPU
+All trials finished

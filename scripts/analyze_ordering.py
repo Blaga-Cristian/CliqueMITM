@@ -20,7 +20,9 @@ def table(headers,rows):
     return '\n'.join(['| '+' | '.join(headers)+' |','| '+' | '.join(['---']*len(headers))+' |',*['| '+' | '.join(map(str,row))+' |' for row in rows]])
 def run():
     scr=read(D/'screen.csv')
-    rep=read(D/'repeats.csv') if (D/'repeats.csv').exists() else []
+    rep=[]
+    for fname in ['repeats.csv','lookahead.csv']:
+        if (D/fname).exists():rep+=read(D/fname)
     allrows=scr+rep
     ref=known_histograms()
     assert all(r['status'] in ['COMPLETE','TIMEOUT'] for r in allrows),[(r['graph'],r['status'],r.get('diagnostic')) for r in allrows if r['status'] not in ['COMPLETE','TIMEOUT']]
@@ -34,6 +36,10 @@ def run():
             assert hashlib.sha256(h.encode()).hexdigest()==r['histogram_sha256']
             sigs[r['graph'],r['budget'],r['order']].add(r['support_signature'])
     assert all(len(s)==1 for s in sigs.values()),{k:s for k,s in sigs.items() if len(s)!=1}
+    struct=read(D/'support_structure.csv')
+    lastsig={(r['graph'],r['budget'],r['order']):r['support_signature'] for r in struct}
+    for key,ss in sigs.items():assert ss=={lastsig[key]},(key,ss,lastsig[key])
+
     block={r['graph']:{} for r in scr}
     for r in scr:
         assert cfg(r) not in block[r['graph']]
@@ -48,9 +54,9 @@ def run():
     for r in allrows:
         base=block[r['graph']].get(BASE);z=dict(r)
         for f in ['wall_ms','cpu_ms','nodes','direct_states','transform_visits']:
-            if complete(base) and complete(r) and float(r[f])>0:
-                z['baseline_over_'+f]=f'{float(base[f])/float(r[f]):.6f}'
-            else:z['baseline_over_'+f]=''
+            if r['phase'] in ['main','large'] and complete(base) and complete(r) and float(r[f])>0:
+                z['screen_baseline_over_'+f]=f'{float(base[f])/float(r[f]):.6f}'
+            else:z['screen_baseline_over_'+f]=''
         rows.append(z)
     with (D/'all_trials_normalized.csv').open('w',newline='') as f:
         w=csv.DictWriter(f,fieldnames=list(rows[0]));w.writeheader();w.writerows(rows)
@@ -101,21 +107,48 @@ def run():
         body.append(row)
     lines+=[table(['Graph','Baseline CPU(s)','Best support','Best pivot','Best layout'],body),'']
     if rep:
+        if any(r['phase']=='lookahead' for r in rep):
+            lines+=['## Additional filtered-lookahead pivot hypothesis','', 'The experimental binary estimates, for every potential hold vertex w, z(w) = |C ∩ N(w) ∩ any[A ∩ N_B(w)]| before excluding earlier siblings. A hold is weighted 1, plus 1 if z ≥ |C|/4, plus 2 if z ≥ |C|/2, plus 4 if z ≥ 3|C|/4. The score is twice the summed weights of nonneighbor holds plus one for a partial optional pivot. For |C| < 8, singleton compatibility, or all-universal candidates, it falls back to degree. The experimental binary additionally skips support-aware scoring whenever all candidate vertices are universally compatible, the active support is a singleton, or only one candidate remains. Those fast paths preserve the policy decisions. Both degree and filtered-lookahead use this same experimental binary; these pairs do not enter the main-policy aggregates.','']
+        if (D/'lookahead_plan.json').exists():
+            import json
+            plan=json.loads((D/'lookahead_plan.json').read_text())
+            pilot=[r for r in rep if r['phase']=='lookahead']
+            if len(pilot)<24:
+                lines += [f'The additional lookahead pilot was stopped after {len(pilot)} of 24 planned runs to avoid extending the completed main campaign. Canceled/unstarted runs are not timeouts and are not represented in the CSV. Only compare fully matched repetitions within this binary; incomplete group medians are descriptive, not matched speedups. The macro build has different timing behavior even for degree pivoting, so do not compare its raw timings with the primary executable.', '']
         lines+=['## Targeted repeat experiments','',
-                'Each comparison uses fresh paired sequential runs on the same assigned CPU, with three repetitions when completed. Independent graph lanes can still overlap; these are not fully isolated measurements. Ratios use medians of completed runs only; timeout counts are shown.','']
+                'Each comparison uses fresh paired sequential runs on the same assigned CPU, with two, three, or five repetitions as specified in the deposited lane plans. Independent graph lanes can still overlap; these are not fully isolated measurements. Ratios use medians of completed runs only; timeout counts are shown.','']
         groups=collections.defaultdict(list)
-        for r in rep:groups[(r['graph'],r['order'],r['pivot'],r['layout'])].append(r)
+        for r in rep:groups[(r['phase'],r['graph'],r['order'],r['pivot'],r['layout'],r['engine'])].append(r)
         body=[]
         for key,rs in groups.items():
             cs=[r for r in rs if complete(r)]
             vals=[float(r['cpu_ms'])/1000 for r in cs];wall=[float(r['wall_ms'])/1000 for r in cs]
-            body.append([pretty(key[0]),*key[1:],len(cs),sum(r['status']=='TIMEOUT' for r in rs),
+            body.append([key[0],pretty(key[1]),*key[2:5],len(cs),sum(r['status']=='TIMEOUT' for r in rs),
                         f'{statistics.median(vals):.3f} [{min(vals):.3f}, {max(vals):.3f}]' if vals else '—',
                         f'{statistics.median(wall):.3f}' if wall else '—',
                         cs[0]['nodes'] if cs else '—'])
-        lines+=[table(['Graph','Support','Pivot','Layout','Complete','TO','CPU median [min,max] (s)','Wall median (s)','SCT nodes'],body),'']
+        lines+=[table(['Phase','Graph','Support','Pivot','Layout','Complete','TO','CPU median [min,max] (s)','Wall median (s)','SCT nodes'],body),'']
+    lines+=['## Structural diagnostics','',
+        'The support structure was recomputed independently of the exterior SCT in a diagnostic executable. First-block counts below include the empty clique. A low support clique count alone does not ensure fast evaluation: the number of universally compatible exterior vertices and cross-mask distribution also matter. The recorded support signatures match the exact benchmark records.','']
+    body=[]
+    for g in ['ER100_p88_s88100.edges','rand_85_093_9301.edges','moon_69_shuffle_11.edges','moon_81_shuffle_62026.edges']:
+        for r in struct:
+            if r['graph']==g and r['block']=='1':
+                n=int(r['support_n']);u=int(r['exterior_n'])
+                body.append([pretty(g),r['order'],r['support_cliques_including_empty'],f"{int(r['support_m'])/(n*(n-1)/2):.3f}",f"{r['universal_exterior']}/{u}",r['distinct_cross_masks']])
+    lines+=[table(['Graph','Selector','Support cliques','Support density','Universal exterior','Distinct cross masks'],body),'']
+    primary=[r for r in rep if r['phase']=='repeat']
+    if len(primary)==59:
+        lines+=['## Interpretation and follow-up recommendations','',
+          '- The repeated ER100 trials favor both low-degree support selection (24.990 s versus 12.938 s; 1.93x) and optional-cost pivoting with clique3 (14.694 s; 1.70x). Combining the two was slower (14.418 s) than low-degree support selection alone: improvements do not necessarily compose. The same optional-cost policy lowered ER85 CPU median from 9.526 to 7.242 s (1.32x).',
+          '- ER100 screening illustrates why the smallest SCT is the wrong optimization target: optional-cost increases SCT nodes from 20,670,657 to 29,940,124, but reduces direct states from 1,053,511,108 to 555,673,397 and transform visits from 130,642,760 to 17,253,211. The changed pivot affects the cost of the leaf kernel, not just branching.',
+          '- Coloring is particularly promising where large independent classes align with support structure. Moon–Moser 81: clique3 and coloring have identical SCT counts, and each first support block has 65,536 cliques including empty; the first peeled block has 16,777,216. The former both finish in about 130 s wall and the latter times out. Coloring selection takes 0.141 ms versus 3.685 ms for clique3 on that instance, but total solve times are effectively tied.',
+          '- Coloring is not a universal improvement. ER85 coloring is roughly 3.80x slower than clique3 in screening despite fewer first-block support cliques; clique3 preserves more universally compatible exterior vertices. Conversely, repeated coloring trials yield about 1.68x, 4.01x and 5.77x median speedup on Johnson16-2-4, Enron induced 256 and the optional-chain adversarial graph respectively (the last two are small absolute runtimes).',
+          '- On the tested Hamming8-4 instance, peeling reduces the repeated CPU median from 14.581 to 11.369 s (1.28x). All three high/low/peel permutations tested on Moon–Moser 69 time out, whereas clique3 and coloring complete.',
+          '- Keep conventional degree pivoting as a safe fallback: on Brock200_1, support-tie and hold-cost are about 1.81x and 1.92x slower than degree respectively (single screening). The median core speedups for support-tie, optional-cost and hold-cost are 1.164x, 1.042x and 0.876x. Degeneracy layouts are moderately beneficial in screening, but not consistently and not independently repeated.',
+          '- Next research direction: estimate the total cost of the leaf kernels using the feasible support mask, partially compatible optional pivots, and empirical direct/transform state counts. Use this model to adapt support blocks and pivoting; tune on training graphs and evaluate on disjoint test instances. The present experiments are hypothesis-generating, not final journal-grade confidence intervals.','']
     lines+=['## Reproducibility','',
-            'Build: python scripts/benchmark_ordering.py --build --cap 600 --plan full. The complete original graph files are provided in the earlier research artifact; the original benchmark references are required for exact validation. Run python scripts/test_ordering.py for seeded brute-force/multiword checks; run python scripts/analyze_ordering.py to regenerate the tables. The CSV includes all histograms and provenance hashes. Timing comparisons are exploratory, not proof of universal speedup or statistical significance.','']
+            'Build: python scripts/benchmark_ordering.py --build --cap 600 --plan full. The complete original graph files and reference histograms are included in the repository artifact. Run python scripts/test_ordering.py and python scripts/test_lookahead.py for seeded brute-force/multiword checks; run python scripts/support_structure.py --build to regenerate block diagnostics, and python scripts/analyze_ordering.py to regenerate the tables. The CSV includes all histograms and provenance hashes. Timing comparisons are exploratory, not proof of universal speedup or statistical significance.','']
     (D/'report.md').write_text('\n'.join(lines))
     (D/'audit.txt').write_text(f'PASS {len(allrows)} trial records; {sum(complete(r) for r in allrows)} completed exact histograms; {sum(r["status"]=="TIMEOUT" for r in allrows)} genuine timeout records; all input SHA-256 hashes and support signatures matched.\n')
     import matplotlib

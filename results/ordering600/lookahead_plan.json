@@ -1,0 +1,5 @@
+[
+  {"graph":"ER100_p88_s88100.edges","cpu":4,"budget":20,"reps":2,"phase":"lookahead","lookahead_binary":true,"configs":[["clique3","degree","input"],["clique3","filtered-lookahead","input"],["clique3","optional-cost","input"]]},
+  {"graph":"dimacs_brock200_4.edges","cpu":5,"budget":16,"reps":3,"phase":"lookahead","lookahead_binary":true,"configs":[["clique3","degree","input"],["clique3","filtered-lookahead","input"],["clique3","support-tie","input"]]},
+  {"graph":"dimacs_hamming6-2.edges","cpu":5,"budget":12,"reps":3,"phase":"lookahead","lookahead_binary":true,"configs":[["clique3","degree","input"],["clique3","filtered-lookahead","input"],["clique3","optional-cost","input"]]}
+]

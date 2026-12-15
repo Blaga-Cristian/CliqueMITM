@@ -20,7 +20,11 @@ def execute(lanes,output,cap):
                     with lock:
                         writer.writerow(row);f.flush();rows.append(row)
                         print(g,c,rep,row['status'],row.get('wall_ms'),row.get('cpu_ms'),flush=True)
-        ts=[threading.Thread(target=worker,args=(l,)) for l in lanes]
+        lanes_by_cpu={}
+        for lane in lanes:lanes_by_cpu.setdefault(lane['cpu'],[]).append(lane)
+        def run_lane_group(group):
+            for lane in group:worker(lane)
+        ts=[threading.Thread(target=run_lane_group,args=(group,)) for group in lanes_by_cpu.values()]
         for t in ts:t.start()
         for t in ts:t.join()
     print('Completed repeats:',len(rows),flush=True)

@@ -481,10 +481,20 @@ struct Solver {
     // remains free even when A shrinks. A hold w outside U shrinks A.
     int chooseSupportPivot(u128 c, u32 a, u128 path) const {
         if (pivotPolicy == 0) return choosePivot(c);
+#ifdef ENABLE_FILTERED_LOOKAHEAD
+        // Decision-preserving fast path: singleton A means every surviving C
+        // vertex is universal. All support-aware primary/tie scores then
+        // reduce to plain max-degree. Avoid their hot-path scoring overhead.
+        if ((a & (a-1))==0) return choosePivot(c);
+#endif
         int n=popcount(c);
+#ifdef ENABLE_FILTERED_LOOKAHEAD
+        if(n==1) return firstBit(c);
+#endif
         int best=-1, bestCost=INT_MAX, bestDegree=-1, bestUniversal=-1, bestCoverage=-1;
         const u128 universal = common[a] & c;
 #ifdef ENABLE_FILTERED_LOOKAHEAD
+        if(universal==c) return choosePivot(c);
         // Estimate the actual size of each hold child's filtered candidate set,
         // before removing earlier hold siblings. Group by relative size bins.
         u128 large1=0,large2=0,large3=0;

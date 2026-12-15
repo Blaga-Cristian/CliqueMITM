@@ -1,0 +1,8 @@
+[
+  {"graph":"ER100_p88_s88100.edges","cpu":0,"budget":20,"reps":2,"configs":[["clique3","degree","input"],["clique3","optional-cost","input"],["low","degree","input"],["low","optional-cost","input"]]},
+  {"graph":"dimacs_hamming8-4.edges","cpu":1,"budget":16,"reps":3,"configs":[["clique3","degree","input"],["peel","degree","input"]]},
+  {"graph":"enron_top_degree_256.edges","cpu":1,"budget":12,"reps":5,"configs":[["clique3","degree","input"],["coloring","degree","input"],["low","degree","input"]]},
+  {"graph":"rand_85_093_9301.edges","cpu":3,"budget":20,"reps":3,"configs":[["clique3","degree","input"],["clique3","optional-cost","input"]]},
+  {"graph":"adv_optional_independent_b20_r4.edges","cpu":3,"budget":12,"reps":5,"configs":[["clique3","degree","input"],["coloring","degree","input"],["low","degree","input"]]},
+  {"graph":"dimacs_johnson16-2-4.edges","cpu":3,"budget":12,"reps":3,"configs":[["clique3","degree","input"],["coloring","degree","input"],["low","degree","input"]]}
+]
