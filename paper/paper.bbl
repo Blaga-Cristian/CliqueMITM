@@ -2,7 +2,7 @@
 %%% Do NOT edit. File created by BibTeX with style
 %%% ACM-Reference-Format-Journals [18-Jan-2012].
 
-\begin{thebibliography}{14}
+\begin{thebibliography}{15}
 
 %%% ====================================================================
 %%% NOTE TO THE USER: you can override these defaults by providing
@@ -39,6 +39,17 @@
 \@ifundefined{NAT@parse@date}{}{\let\NAT@parse@date@orig\NAT@parse@date}
 \@ifundefined{NAT@parse@date}{}{\def\NAT@parse@date#1#2#3#4#5#6@@{\NAT@parse@date@orig#1#2#3#4#5#6@@\def\NAT@tempyear{0000}\def\NAT@tempexlab{{?}}\ifx\NAT@year\NAT@tempyear\ifx\NAT@exlab\NAT@tempexlab\def\NAT@date{[n.\,d.]}\else\edef\NAT@date{[n.\,d.]\NAT@exlab}\fi\fi}}
 \makeatother
+
+\bibitem[Br{\'e}laz(1979)]%
+        {brelaz1979}
+\bibfield{author}{\bibinfo{person}{Daniel Br{\'e}laz}.}
+  \bibinfo{year}{1979}\natexlab{}.
+\newblock \showarticletitle{New Methods to Color the Vertices of a Graph}.
+\newblock \bibinfo{journal}{\emph{Commun. ACM}} \bibinfo{volume}{22},
+  \bibinfo{number}{4} (\bibinfo{year}{1979}), \bibinfo{pages}{251--256}.
+\newblock
+\href{https://doi.org/10.1145/359094.359101}{doi:\nolinkurl{10.1145/359094.359101}}
+
 
 \bibitem[Bron and Kerbosch(1973)]%
         {bron1973}

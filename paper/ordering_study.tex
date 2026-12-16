@@ -1,0 +1,65 @@
+\section{Ordering and Support-Aware Pivot Selection}\label{sec:ordering}
+The support decomposition introduces a cost not present in the ordinary SCT: a leaf summarizes an exterior family, but its evaluation also depends on the feasible support mask and on the compatibility of optional vertices. We investigate three distinct decisions: selecting the support block, ordering vertex IDs within the search, and choosing a pivot. All policies preserve the partition in Equation~\eqref{eq:block} and the value of Equation~\eqref{eq:leaf}; they differ only in work and ordering.
+
+\subsection{Coloring as a support-set heuristic}
+Let $I_1,\ldots,I_r$ be the independent color classes of a proper coloring of the residual graph $G[R]$. Since a clique intersects each class in at most one vertex, its support polynomial is bounded coefficientwise by
+\begin{equation}
+ F_B(x)\preceq\prod_{i=1}^{r}(1+|B\cap I_i|x).
+ \label{eq:color-bound}
+\end{equation}
+Equality holds when all possible interclass edges of $G[B]$ are present. This upper bound motivates preserving large independent classes in the support, particularly when transformed leaf evaluation enumerates support cliques. It does not account for edges between the support and exterior.
+
+Our \texttt{coloring} selector uses a deterministic DSATUR-style greedy coloring \cite{brelaz1979}: choose an uncolored vertex with the largest number of distinct colors among its colored neighbors, breaking ties by initial residual degree and original vertex ID; assign its lowest available color. Sort classes by decreasing size. Solve a small 0--1 subset-sum problem over their sizes to maximize the number of vertices in whole classes without exceeding $k$. If necessary, fill the remaining budget from one unused class. Such a class exists, since an unused class no larger than the unfilled capacity could otherwise have been added to the packing. This produces exactly $k$ support vertices whenever $|R|\ge k$, without requiring an optimal coloring. We compare this policy to \texttt{clique3}, static high- and low-residual-degree selection, and minimum-degree peeling (which removes vertices until the residual has size $k$). The latter three serve as inexpensive baselines. Equation~\eqref{eq:color-bound} is a motivation, not an optimality guarantee for the packing.
+
+Separately, a vertex layout is a relabeling of the entire graph, rather than a choice of support. We consider the input order, a degeneracy peeling order, its reverse, and the concatenation of the DSATUR classes. Original IDs break support-selection ties, and support-bit ordering is kept fixed for each selector. This isolates layout effects: the support blocks remain unchanged, while ties in pivot selection, hold-child order and the order of direct optional evaluation may change. The degeneracy layout here is a relabeling, not a new degeneracy-oriented root decomposition of the support-aware SCT.
+
+\subsection{Pivot selection with a leaf-aware objective}
+At an SCT state with surviving candidate set $C$ and nonempty feasible mask $A$, define
+\begin{align}
+ H_v &= C\setminus(\{v\}\cup N(v)), & h_v &= |H_v|,\\
+ U_A &= \{w\in C:A\subseteq N_B(w)\}, &
+ q_A &= |\{p\in P:0<|A\cap N_B(p)|<|A|\}|.
+\end{align}
+The original degree policy minimizes $h_v$. All choices of $v\in C$ satisfy the partition proof of Section~\ref{sec:sct}; a different order of the hold siblings also preserves uniqueness. In particular, selecting a suboptimal pivot in terms of immediate branch count cannot invalidate the histogram.
+
+A universal pivot contributes only a binomial factor after leaf simplification. A partial pivot may introduce additional direct recursion. A partially compatible hold can also shrink $A$, changing the expense of subsequent leaves. We score each candidate using both branch count and support cost. The three policies are:
+\begin{description}
+\item[Support-tie.] Minimize $h_v$ as before; ties favor $v\in U_A$, then greater $|A\cap N_B(v)|$.
+\item[Optional-cost.] Minimize
+\begin{equation}
+ (h_v+1)\left(1+\mathbf{1}[v\notin U_A\ \land\ q_A<|A|]\right).
+ \label{eq:optional-cost}
+\end{equation}
+A new partial optional vertex may double a direct subset-search bound, whereas when $q_A\ge |A|$ the crude transformed enumeration bound $2^{|A|}$ is already no larger than $2^{q_A}$. The factor of two is a heuristic penalty on the pivot choice, not a guaranteed twofold runtime increase or a per-child recurrence.
+\item[Hold-cost.] Minimize $2h_v+|H_v\cap U_A|+\mathbf{1}[v\notin U_A]$. This assigns more weight to a universal hold (which leaves $A$ unchanged) than to a partial hold.
+\end{description}
+The cost policies break ties by larger degree, universal compatibility, greater overlap with $A$, then layout order. A fully compatible pivot adjacent to every remaining candidate is an optimal immediate score under all three rules. Maintaining union and common neighborhoods for support masks already forms part of the leaf implementation; the new scores use these bitsets and population counts, not recursively computed child costs. They leave the original arithmetic, leaf kernels and pruning conditions unchanged.
+
+\subsection{Experimental protocol}
+We separate this ablation from the comparisons in Section~\ref{sec:results}. A baseline configuration uses \texttt{clique3} support, degree pivoting and input layout. On 13 core instances we vary one factor at a time: four other support selectors, three alternative pivots and three other layouts, yielding 143 executions including the baseline. Six targeted executions on two additional larger graphs bring the screen to 149 runs. Budgets are fixed across variants on each graph; all runs use the adaptive leaf kernel. Execution remains single-threaded on pinned logical CPUs with a 600-s external wall limit. Multiple independent screen jobs may overlap. Tables~\ref{tab:ord-support}, \ref{tab:ord-pivot} and~\ref{tab:ord-layout} report total CPU time (user plus system), unlike the earlier wall-time tables. CPU time does not remove shared-cache, frequency or host effects; the two campaigns should not be compared as if measured in identical conditions.
+
+We retain all four censored timeouts, not rounding them to completed 600-s runs. All 145 completed screen histograms and 59 subsequent targeted repetitions match the previous full histograms. The new implementation passed 2,704 exact checks on 28 graphs, covering the selector/pivot/layout cross-product on seeded small graphs, alternate leaf kernels and multiword boundaries. We check that the ordered support-block signature is invariant under changes of layout and pivot for a fixed graph and selector, independently recomputing the signatures and first-block structure. The additional diagnostic records and raw wall times, CPU times, work counters and histograms are available in the artifact. These tests are evidence of correctness, not a proof independent of the recurrence.
+
+\input{ordering_tables.tex}
+
+\subsection{Results and structural explanation}
+\textbf{Support selection.} Coloring completes all 13 core trials. In the single-run screen its geometric-mean CPU-time ratio (baseline divided by variant) is $1.278$ and its median ratio is $1.134$. High and low selection and peeling each time out on Moon--Moser 69; their completed-only aggregate ratios omit these failures. On ER100 at density 0.88, low-degree selection cuts CPU time from 33.930 to 16.730 s, whereas on ER85 at density 0.93 it is slower than Clique3. The subsequent repeats (Table~\ref{tab:ord-repeat}) support a $1.93\times$ median improvement for low degree on ER100 and $1.28\times$ for peeling on hamming8-4. Color packing achieves $1.68\times$ on johnson16-2-4 and $4.01\times$ on Enron-256, with the latter a modest absolute saving.
+
+The Moon--Moser 81 example illustrates both advantages of a suitable support. At budget 24, Clique3 and coloring select eight complete independent triplets in the first block; both yield $4^8=65{,}536$ support cliques including the empty clique, and all 57 exterior vertices are universally compatible. Their complete SCT work counts coincide and both finish in approximately 130 s wall time. Peeling instead leaves a complete 24-vertex support, with $2^{24}$ cliques and only nine universally compatible exterior vertices; it times out. Coloring is not universally preferable: on ER85 its first block contains 12,276 support cliques rather than Clique3's 39,600, but only 21 instead of 33 universally compatible exterior vertices (of 65). Overall coloring is approximately $3.80\times$ slower in the screen. Support sparsity and exterior cross-mask structure are competing objectives.
+
+\textbf{Pivot selection.} Support-tie achieves a median screen speedup of $1.164\times$ across the 13 core graphs; optional-cost and hold-cost achieve $1.042\times$ and $0.876\times$, respectively. The former two are not universal improvements. On brock200\_1, degree takes 210.168 CPU s, while support-tie and hold-cost take 381.133 and 403.693 s. However, optional-cost reduces the median CPU time on ER100 from 24.990 to 14.694 s across two fresh repeats and on ER85 from 9.526 to 7.242 s across three. These within-phase matched comparisons support the potential of a support-aware objective on dense inputs.
+
+A mechanism-level result is more revealing than runtime alone. On ER100, optional-cost increases the screened SCT node count from 20,670,657 to 29,940,124 ($+44.8\%$) but reduces the direct-state count from 1,053,511,108 to 555,673,397 ($-47.3\%$) and transformed-support visits from 130,642,760 to 17,253,211 ($-86.8\%$). The whole-process CPU time falls by $43.0\%$. This demonstrates that a smaller SCT is not necessarily a faster counter once support-aware leaf work is introduced. The counters measure distinct kinds of operations and should not be summed as if they have equal cost.
+
+\textbf{Vertex layout.} Degeneracy relabeling has a median screen speedup of $1.071\times$, while the reverse and coloring layouts obtain $0.992\times$ and $1.067\times$. No layout dominates. Pure relabeling changes branch order and tie resolution despite fixed support sets. The single-run ratios, especially for subsecond graphs, should be treated as exploratory.
+
+\subsection{Interactions and sequential follow-up}\label{sec:ord-interaction}
+The ordering and pivot effects do not compose automatically. On ER100, a two-repeat comparison gives a median of 12.938 CPU s for low-degree support with degree pivoting, 14.694 s for optional-cost with Clique3, and 14.418 s for low-degree support with optional-cost. The combination is slower than the best individual change, suggesting that support selection changes the distribution of leaf-kernel costs.
+
+To probe interactions without concurrent benchmark jobs, we additionally run a full $2\times2\times2$ factorial study on ER120, brock200\_3 and johnson16-2-4. The factors are Clique3 versus coloring support, degree versus optional-cost pivot, and input versus degeneracy layout. Every configuration runs sequentially on the same assigned logical CPU, with seeded randomized order within each repetition and a fixed per-graph budget. Each run has the same 600-s wall limit. This design controls concurrent benchmark activity but does not guarantee a dedicated physical core or machine. The two or three repetitions per cell are insufficient for formal significance claims, and the chosen graphs are not an independent holdout test set.
+\input{ordering_factorial.tex}
+\input{ordering_factorial_text.tex}
+
+A separate exploratory executable estimates the support-filtered size of each hold child before earlier siblings are removed. A binned weight increases with that size; the pivot minimizes the weighted sum of its hold branches, plus a partial-pivot penalty. We stopped this pilot after 10 of 24 planned runs, retaining the completed records and distinguishing cancellation from timeout. It uses a different binary with additional fast paths; only matched runs within that binary are meaningful. On ER100's first matched round the degree, optional-cost and lookahead policies take 79.278, 31.756 and 38.662 CPU s, respectively. On the first two matched rounds of brock200\_4, lookahead is slower than degree. These preliminary results do not justify adding it to the principal policy comparisons.
+
+The emerging design problem is to predict \emph{total} work, including leaf evaluations, rather than the number of immediate SCT branches. The results favor adaptive support and pivot decisions, but do not yet define a reliable graph-independent policy.

@@ -1,0 +1,686 @@
+--- a/src/pivot_mitm.cpp (a3bd8e5)
++++ b/src/pivot_mitm_ordering.cpp (benchmarked)
+@@ -32,9 +32,11 @@
+ struct Graph {
+     int n;
+     vector<u128> adj;
++    vector<int> originalId;
+     long long m = 0;
+ 
+-    explicit Graph(int size = 0) : n(size), adj(size, 0) {
++    explicit Graph(int size = 0) : n(size), adj(size, 0), originalId(size) {
++        iota(originalId.begin(),originalId.end(),0);
+         if (n < 0 || n > 120) {
+             throw runtime_error("Maximum 120 vertices (128-bit clique counter)");
+         }
+@@ -90,6 +92,109 @@
+     return graph;
+ }
+ 
++// Deterministic greedy DSATUR coloring of an induced residual graph.
++// Maximize saturation, then initial residual degree, then original vertex ID.
++vector<vector<int>> colorClasses(const Graph& g, u128 rem) {
++    vector<bitset<256>> forbidden(g.n);
++    vector<int> degree(g.n);
++    vector<vector<int>> classes;
++    for(auto scan=rem;scan;) {
++        int v=firstBit(scan); scan &= scan-1;
++        degree[v]=popcount(rem & g.adj[v]);
++    }
++    while(rem) {
++        int v=-1, sat=-1;
++        auto scan=rem;
++        while(scan) {
++            int w=firstBit(scan); scan &= scan-1;
++            int d=(int)forbidden[w].count();
++            if(d>sat || (d==sat && (degree[w]>degree[v] ||
++                (degree[w]==degree[v] && g.originalId[w]<g.originalId[v])))) {
++                v=w;sat=d;
++            }
++        }
++        int color=0;
++        while(forbidden[v].test(color)) ++color;
++        if(color==(int)classes.size()) classes.emplace_back();
++        classes[color].push_back(v);
++        rem ^= u128(1) << v;
++        scan=rem & g.adj[v];
++        while(scan) {
++            int w=firstBit(scan); scan &= scan-1;
++            forbidden[w].set(color);
++        }
++    }
++    // Largest independent classes first, with stable DSATUR class-order ties.
++    stable_sort(classes.begin(),classes.end(),[](auto& a,auto& b){return a.size()>b.size();});
++    for(auto& c:classes) sort(c.begin(),c.end(),[&](int a,int b){return g.originalId[a]<g.originalId[b];});
++    return classes;
++}
++
++// Pack the support budget using whole color classes as far as possible
++// (small 0/1 subset sum); split at most one remaining class.
++vector<int> colorSupport(const Graph& g, u128 rem, int budget) {
++    auto cls=colorClasses(g,rem);
++    int target=min(budget,popcount(rem));
++    vector<vector<int>> members(target+1);
++    vector<bool> ok(target+1);
++    ok[0]=true;
++    for(int i=0;i<(int)cls.size();++i) {
++        int w=cls[i].size();
++        for(int p=target-w;p>=0;--p) if(ok[p] && !ok[p+w]) {
++            ok[p+w]=true;members[p+w]=members[p];members[p+w].push_back(i);
++        }
++    }
++    int filled=target;
++    while(!ok[filled]) --filled;
++    vector<int> support;
++    vector<bool> chosen(cls.size());
++    for(int i:members[filled]) {
++        chosen[i]=true;
++        support.insert(support.end(),cls[i].begin(),cls[i].end());
++    }
++    if(filled<target) {
++        int take=target-filled,best=-1;
++        for(int i=0;i<(int)cls.size();++i)
++            if(!chosen[i] && (int)cls[i].size()>=take &&
++               (best<0 || cls[i].size()<cls[best].size())) best=i;
++        assert(best>=0);
++        support.insert(support.end(),cls[best].begin(),cls[best].begin()+take);
++    }
++    sort(support.begin(),support.end(),[&](int a,int b){return g.originalId[a]<g.originalId[b];});
++    return support;
++}
++
++// Relabel the complete graph by a deterministic min-residual-degree peeling
++// order. Original IDs remain available for support selection/tie breaking.
++// Relabeling changes SCT pivot ties, hold order, and direct optional order,
++// but does not change the support blocks selected by a fixed policy.
++Graph relabelGraph(Graph g, const string& layout) {
++    if (layout == "input") return g;
++    vector<int> perm;
++    if(layout=="coloring") {
++        for(auto& c:colorClasses(g,g.allVertices())) perm.insert(perm.end(),c.begin(),c.end());
++    } else for (u128 rem=g.allVertices(); rem;) {
++        int v=-1, best=INT_MAX;
++        auto scan=rem;
++        while (scan) {
++            int w=firstBit(scan);
++            scan &= scan-1;
++            int d=popcount(g.adj[w] & rem);
++            if (d<best) {best=d;v=w;}
++        }
++        perm.push_back(v);
++        rem ^= u128(1) << v;
++    }
++    if (layout == "reverse-degeneracy") reverse(perm.begin(),perm.end());
++    Graph reordered(g.n);
++    for(int i=0;i<g.n;++i) {
++        reordered.originalId[i]=g.originalId[perm[i]];
++        for(int j=0;j<i;++j)
++            if (g.adj[perm[i]] & (u128(1) << perm[j])) reordered.addEdge(i,j);
++    }
++    return reordered;
++}
++
+ struct Timeout {};
+ 
+ // Exact global clique histogram. SCT recurrence is implemented independently
+@@ -98,6 +203,7 @@
+     const Graph& graph;
+     int budget;
+     string order, mode;
++    int pivotPolicy; // 0 degree, 1 support-tie, 2 optional-cost, 3 hold-cost
+     double cutoffSeconds;
+     u64 nodeLimit;
+     u128 remaining;
+@@ -109,12 +215,13 @@
+     int supportSize = 0;
+     u64 nodes = 0, leaves = 0, blocks = 0, preprocessEntries = 0;
+     u64 directStates = 0, transformVisits = 0, directLeaves = 0, transformLeaves = 0, shortcutLeaves = 0;
++    u64 supportSignature = 14695981039346656037ULL;
+     bool timedOut = false;
+     double selectionMs = 0, dpMs = 0, dfsMs = 0;
+     chrono::steady_clock::time_point startedAt;
+ 
+-    Solver(const Graph& g, int b, string o, string m, double sec, u64 limit)
+-        : graph(g), budget(b), order(move(o)), mode(move(m)), cutoffSeconds(sec),
++    Solver(const Graph& g, int b, string o, string m, double sec, u64 limit, int pivot)
++        : graph(g), budget(b), order(move(o)), mode(move(m)), pivotPolicy(pivot), cutoffSeconds(sec),
+           nodeLimit(limit), remaining(g.allVertices()), counts(g.n + 1),
+           choose(g.n + 1, vector<u128>(g.n + 1)),
+           buckets(g.n + 1, vector<u128>(g.n + 1)) {
+@@ -156,6 +263,7 @@
+     }
+ 
+     vector<int> chooseSupport() const {
++        if(order=="coloring") return colorSupport(graph,remaining,budget);
+         vector<int> vertices;
+         u128 candidates = remaining;
+         while (candidates) {
+@@ -186,7 +294,7 @@
+ 
+                     if (score < bestScore ||
+                         (score == bestScore && degree < bestDegree) ||
+-                        (score == bestScore && degree == bestDegree && (best == -1 || v < best))) {
++                        (score == bestScore && degree == bestDegree && (best == -1 || graph.originalId[v] < graph.originalId[best]))) {
+                         bestScore = score;
+                         bestDegree = degree;
+                         best = v;
+@@ -203,6 +311,7 @@
+                 pool &= pool - 1;
+                 support.push_back(v);
+             }
++            sort(support.begin(),support.end(),[&](int a,int b){return graph.originalId[a]<graph.originalId[b];});
+             return support;
+         }
+ 
+@@ -214,7 +323,7 @@
+             if (a.first != b.first) {
+                 return order == "low" ? a.first < b.first : a.first > b.first;
+             }
+-            return a.second < b.second;
++            return graph.originalId[a.second] < graph.originalId[b.second];
+         });
+ 
+         vector<int> support;
+@@ -366,6 +475,85 @@
+         return p;
+     }
+ 
++    // Support-aware alternatives change only the legal pivot choice in the SCT.
++    // C has already been filtered to vertices compatible with at least one A.
++    // With U=common[A] (universally compatible vertices), an optional v in U
++    // remains free even when A shrinks. A hold w outside U shrinks A.
++    int chooseSupportPivot(u128 c, u32 a, u128 path) const {
++        if (pivotPolicy == 0) return choosePivot(c);
++#ifdef ENABLE_FILTERED_LOOKAHEAD
++        // Decision-preserving fast path: singleton A means every surviving C
++        // vertex is universal. All support-aware primary/tie scores then
++        // reduce to plain max-degree. Avoid their hot-path scoring overhead.
++        if ((a & (a-1))==0) return choosePivot(c);
++#endif
++        int n=popcount(c);
++#ifdef ENABLE_FILTERED_LOOKAHEAD
++        if(n==1) return firstBit(c);
++#endif
++        int best=-1, bestCost=INT_MAX, bestDegree=-1, bestUniversal=-1, bestCoverage=-1;
++        const u128 universal = common[a] & c;
++#ifdef ENABLE_FILTERED_LOOKAHEAD
++        if(universal==c) return choosePivot(c);
++        // Estimate the actual size of each hold child's filtered candidate set,
++        // before removing earlier hold siblings. Group by relative size bins.
++        u128 large1=0,large2=0,large3=0;
++        if(pivotPolicy==4) {
++            if(n<8 || __builtin_popcount(a)<=1 || popcount(universal)==n) return choosePivot(c);
++            auto look=c;
++            while(look) {
++                int w=firstBit(look); look &= look-1;
++                int z=popcount(c & graph.adj[w] & any[a & crossNeighbors[w]]);
++                if(4*z>=n) large1 |= u128(1) << w;
++                if(2*z>=n) large2 |= u128(1) << w;
++                if(4*z>=3*n) large3 |= u128(1) << w;
++            }
++        }
++#endif
++        // An extra partial pivot can double primal subset work, but once
++        // q >= |A| the dual bound is already no larger than 2^q.
++        bool penalize = true;
++        if(pivotPolicy == 2) {
++            int q=popcount(path & any[a] & ~common[a]);
++            penalize = q < __builtin_popcount(a);
++        }
++        auto scan=c;
++        while(scan) {
++            int v=firstBit(scan);
++            scan &= scan-1;
++            u128 neighbors = c & graph.adj[v];
++            int deg = popcount(neighbors);
++            int hold = n-1-deg;
++            int isUniversal = (crossNeighbors[v]&a)==a;
++            int cost;
++            if (pivotPolicy == 1) cost=hold;
++            else if (pivotPolicy == 2) cost=(hold+1)*(penalize && !isUniversal ? 2 : 1);
++#ifdef ENABLE_FILTERED_LOOKAHEAD
++            else if(pivotPolicy==4) {
++                u128 holds=c & ~(neighbors | (u128(1) << v));
++                cost=2*(hold+popcount(holds&large1)+2*popcount(holds&large2)+4*popcount(holds&large3))+!isUniversal;
++            }
++#endif
++            else {
++                // Each full-compatible hold gets weight 3, each partial hold 2;
++                // a partial pivot adds one unit. No per-child recursion.
++                int fullHold=popcount(universal & ~(neighbors | (u128(1) << v)));
++                cost=2*hold+fullHold+!isUniversal;
++            }
++            if(cost > bestCost) continue;
++            int coverage=__builtin_popcount(crossNeighbors[v]&a);
++            if(cost<bestCost ||
++                (cost==bestCost && (deg>bestDegree ||
++                 (deg==bestDegree && (isUniversal>bestUniversal ||
++                  (isUniversal==bestUniversal && coverage>bestCoverage)))))) {
++                best=v;bestCost=cost;bestDegree=deg;bestUniversal=isUniversal;bestCoverage=coverage;
++                // Max-degree, universally compatible is globally optimal.
++                if (deg==n-1 && isUniversal) break;
++            }
++        }
++        return best;
++    }
++
+     // Pivoter on the exterior. Mandatory compatibility is carried down the
+     // tree; optional compatibility is handled separately at each leaf.
+     void sct(u128 candidates, u32 a, int h, u128 p) {
+@@ -378,7 +566,7 @@
+             processLeaf(a, h, p);
+             return;
+         }
+-        int v = choosePivot(candidates);
++        int v = chooseSupportPivot(candidates, a, p);
+         u128 neighbors = graph.adj[v];
+         sct(candidates & neighbors, a, h, p | (u128(1) << v));
+         u128 nonneighbors = candidates & ~(neighbors | (u128(1) << v));
+@@ -462,6 +650,9 @@
+                     }
+                     auto t = elapsedMs();
+                     auto support = chooseSupport();
++                    // Ordered support bits retain original-ID identity across layouts.
++                    for(int v:support) { supportSignature ^= (u64)(graph.originalId[v]+1); supportSignature *= 1099511628211ULL; }
++                    supportSignature ^= 0ULL; supportSignature *= 1099511628211ULL;
+                     selectionMs += elapsedMs() - t;
+                     u128 supportMask = 0;
+                     for (int v : support) supportMask |= u128(1) << v;
+@@ -487,10 +678,10 @@
+     try {
+         if (argc < 2) {
+             cerr << "Usage: pivot_mitm graph.edges --mode adaptive|direct|transform|pure|pure-root "
+-                    "--budget 16 --order high|low|peel|clique3 --seconds 10 --node-limit 0\n";
++                    "--budget 16 --order high|low|peel|clique3|coloring --pivot degree|support-tie|optional-cost|hold-cost --layout input|degeneracy|reverse-degeneracy|coloring --seconds 10 --node-limit 0\n";
+             return 1;
+         }
+-        string mode = "adaptive", order = "clique3";
++        string mode = "adaptive", order = "clique3", pivot = "degree", layout = "input";
+         int budget = 16;
+         double seconds = 10;
+         u64 nodeLimit = 0;
+@@ -501,23 +692,37 @@
+             if (key == "--mode") mode = value;
+             else if (key == "--budget") budget = stoi(value);
+             else if (key == "--order") order = value;
++            else if (key == "--pivot") pivot = value;
++            else if (key == "--layout") layout = value;
+             else if (key == "--seconds") seconds = stod(value);
+             else if (key == "--node-limit") nodeLimit = stoull(value);
+             else throw runtime_error("unknown option: " + key);
+         }
+         if (mode != "direct" && mode != "transform" && mode != "adaptive" &&
+             mode != "pure" && mode != "pure-root") throw runtime_error("unknown mode");
+-        if (order != "high" && order != "low" && order != "peel" && order != "clique3")
++        if (order != "high" && order != "low" && order != "peel" && order != "clique3" && order != "coloring")
+             throw runtime_error("unknown order");
+-        auto graph = readGraph(argv[1]);
+-        Solver solver(graph, budget, order, mode, seconds, nodeLimit);
++        const vector<string> policies={"degree","support-tie","optional-cost","hold-cost"
++#ifdef ENABLE_FILTERED_LOOKAHEAD
++            ,"filtered-lookahead"
++#endif
++        };
++        auto policy=find(policies.begin(),policies.end(),pivot);
++        if(policy==policies.end()) throw runtime_error("unknown pivot policy");
++        if(layout!="input" && layout!="degeneracy" && layout!="reverse-degeneracy" && layout!="coloring")
++            throw runtime_error("unknown layout");
++        if((mode=="pure" || mode=="pure-root") && pivot!="degree")
++            throw runtime_error("support-aware policies require hybrid mode");
++        auto graph = relabelGraph(readGraph(argv[1]),layout);
++        Solver solver(graph, budget, order, mode, seconds, nodeLimit,policy-policies.begin());
+         solver.run();
+         cout << fixed << setprecision(4)
+              << "status=" << (solver.timedOut ? "LIMIT" : "COMPLETE")
+              << " n=" << graph.n << " m=" << graph.m << " mode=" << mode
+-             << " budget=" << budget << " order=" << order
++             << " budget=" << budget << " order=" << order << " pivot=" << pivot << " layout=" << layout
+              << " ms=" << solver.elapsedMs()
+              << " nodes=" << solver.nodes << " leaves=" << solver.leaves
++             << " support_signature=" << solver.supportSignature
+              << " blocks=" << solver.blocks << " dp_states=" << solver.preprocessEntries
+              << " direct_states=" << solver.directStates << " transform_visits=" << solver.transformVisits
+              << " direct_leaves=" << solver.directLeaves << " transform_leaves=" << solver.transformLeaves
+--- a/src/pivot_mitm_wide.cpp (a3bd8e5)
++++ b/src/pivot_mitm_ordering_wide.cpp (benchmarked)
+@@ -92,9 +92,11 @@
+ struct Graph {
+     int n;
+     vector<Mask> adj;
++    vector<int> originalId;
+     long long m = 0;
+ 
+-    explicit Graph(int size = 0) : n(size), adj(size, 0) {
++    explicit Graph(int size = 0) : n(size), adj(size, 0), originalId(size) {
++        iota(originalId.begin(),originalId.end(),0);
+         if (n < 0 || n > 64*MASK_WORDS) {
+             throw runtime_error("Graph exceeds compiled mask width");
+         }
+@@ -150,6 +152,109 @@
+     return graph;
+ }
+ 
++// Deterministic greedy DSATUR coloring of an induced residual graph.
++// Maximize saturation, then initial residual degree, then original vertex ID.
++vector<vector<int>> colorClasses(const Graph& g, Mask rem) {
++    vector<bitset<256>> forbidden(g.n);
++    vector<int> degree(g.n);
++    vector<vector<int>> classes;
++    for(auto scan=rem;scan;) {
++        int v=firstBit(scan); scan.clearFirst();
++        degree[v]=popcount(rem & g.adj[v]);
++    }
++    while(rem) {
++        int v=-1, sat=-1;
++        auto scan=rem;
++        while(scan) {
++            int w=firstBit(scan); scan.clearFirst();
++            int d=(int)forbidden[w].count();
++            if(d>sat || (d==sat && (degree[w]>degree[v] ||
++                (degree[w]==degree[v] && g.originalId[w]<g.originalId[v])))) {
++                v=w;sat=d;
++            }
++        }
++        int color=0;
++        while(forbidden[v].test(color)) ++color;
++        if(color==(int)classes.size()) classes.emplace_back();
++        classes[color].push_back(v);
++        rem ^= Mask(1) << v;
++        scan=rem & g.adj[v];
++        while(scan) {
++            int w=firstBit(scan); scan.clearFirst();
++            forbidden[w].set(color);
++        }
++    }
++    // Largest independent classes first, with stable DSATUR class-order ties.
++    stable_sort(classes.begin(),classes.end(),[](auto& a,auto& b){return a.size()>b.size();});
++    for(auto& c:classes) sort(c.begin(),c.end(),[&](int a,int b){return g.originalId[a]<g.originalId[b];});
++    return classes;
++}
++
++// Pack the support budget using whole color classes as far as possible
++// (small 0/1 subset sum); split at most one remaining class.
++vector<int> colorSupport(const Graph& g, Mask rem, int budget) {
++    auto cls=colorClasses(g,rem);
++    int target=min(budget,popcount(rem));
++    vector<vector<int>> members(target+1);
++    vector<bool> ok(target+1);
++    ok[0]=true;
++    for(int i=0;i<(int)cls.size();++i) {
++        int w=cls[i].size();
++        for(int p=target-w;p>=0;--p) if(ok[p] && !ok[p+w]) {
++            ok[p+w]=true;members[p+w]=members[p];members[p+w].push_back(i);
++        }
++    }
++    int filled=target;
++    while(!ok[filled]) --filled;
++    vector<int> support;
++    vector<bool> chosen(cls.size());
++    for(int i:members[filled]) {
++        chosen[i]=true;
++        support.insert(support.end(),cls[i].begin(),cls[i].end());
++    }
++    if(filled<target) {
++        int take=target-filled,best=-1;
++        for(int i=0;i<(int)cls.size();++i)
++            if(!chosen[i] && (int)cls[i].size()>=take &&
++               (best<0 || cls[i].size()<cls[best].size())) best=i;
++        assert(best>=0);
++        support.insert(support.end(),cls[best].begin(),cls[best].begin()+take);
++    }
++    sort(support.begin(),support.end(),[&](int a,int b){return g.originalId[a]<g.originalId[b];});
++    return support;
++}
++
++// Relabel the complete graph by a deterministic min-residual-degree peeling
++// order. Original IDs remain available for support selection/tie breaking.
++// Relabeling changes SCT pivot ties, hold order, and direct optional order,
++// but does not change the support blocks selected by a fixed policy.
++Graph relabelGraph(Graph g, const string& layout) {
++    if (layout == "input") return g;
++    vector<int> perm;
++    if(layout=="coloring") {
++        for(auto& c:colorClasses(g,g.allVertices())) perm.insert(perm.end(),c.begin(),c.end());
++    } else for (Mask rem=g.allVertices(); rem;) {
++        int v=-1, best=INT_MAX;
++        auto scan=rem;
++        while (scan) {
++            int w=firstBit(scan);
++            scan.clearFirst();
++            int d=popcount(g.adj[w] & rem);
++            if (d<best) {best=d;v=w;}
++        }
++        perm.push_back(v);
++        rem ^= Mask(1) << v;
++    }
++    if (layout == "reverse-degeneracy") reverse(perm.begin(),perm.end());
++    Graph reordered(g.n);
++    for(int i=0;i<g.n;++i) {
++        reordered.originalId[i]=g.originalId[perm[i]];
++        for(int j=0;j<i;++j)
++            if (g.adj[perm[i]] & (Mask(1) << perm[j])) reordered.addEdge(i,j);
++    }
++    return reordered;
++}
++
+ struct Timeout {};
+ 
+ // Exact global clique histogram. SCT recurrence is implemented independently
+@@ -158,6 +263,7 @@
+     const Graph& graph;
+     int budget;
+     string order, mode;
++    int pivotPolicy; // 0 degree, 1 support-tie, 2 optional-cost, 3 hold-cost
+     double cutoffSeconds;
+     u64 nodeLimit;
+     Mask remaining;
+@@ -169,12 +275,13 @@
+     int supportSize = 0;
+     u64 nodes = 0, leaves = 0, blocks = 0, preprocessEntries = 0;
+     u64 directStates = 0, transformVisits = 0, directLeaves = 0, transformLeaves = 0, shortcutLeaves = 0;
++    u64 supportSignature = 14695981039346656037ULL;
+     bool timedOut = false;
+     double selectionMs = 0, dpMs = 0, dfsMs = 0;
+     chrono::steady_clock::time_point startedAt;
+ 
+-    Solver(const Graph& g, int b, string o, string m, double sec, u64 limit)
+-        : graph(g), budget(b), order(move(o)), mode(move(m)), cutoffSeconds(sec),
++    Solver(const Graph& g, int b, string o, string m, double sec, u64 limit, int pivot)
++        : graph(g), budget(b), order(move(o)), mode(move(m)), pivotPolicy(pivot), cutoffSeconds(sec),
+           nodeLimit(limit), remaining(g.allVertices()), counts(g.n + 1),
+           choose(g.n + 1, vector<Count>(g.n + 1)),
+           buckets(g.n + 1, vector<Count>(g.n + 1)) {
+@@ -216,6 +323,7 @@
+     }
+ 
+     vector<int> chooseSupport() const {
++        if(order=="coloring") return colorSupport(graph,remaining,budget);
+         vector<int> vertices;
+         Mask candidates = remaining;
+         while (candidates) {
+@@ -246,7 +354,7 @@
+ 
+                     if (score < bestScore ||
+                         (score == bestScore && degree < bestDegree) ||
+-                        (score == bestScore && degree == bestDegree && (best == -1 || v < best))) {
++                        (score == bestScore && degree == bestDegree && (best == -1 || graph.originalId[v] < graph.originalId[best]))) {
+                         bestScore = score;
+                         bestDegree = degree;
+                         best = v;
+@@ -263,6 +371,7 @@
+                 pool.clearFirst();
+                 support.push_back(v);
+             }
++            sort(support.begin(),support.end(),[&](int a,int b){return graph.originalId[a]<graph.originalId[b];});
+             return support;
+         }
+ 
+@@ -274,7 +383,7 @@
+             if (a.first != b.first) {
+                 return order == "low" ? a.first < b.first : a.first > b.first;
+             }
+-            return a.second < b.second;
++            return graph.originalId[a.second] < graph.originalId[b.second];
+         });
+ 
+         vector<int> support;
+@@ -426,6 +535,85 @@
+         return p;
+     }
+ 
++    // Support-aware alternatives change only the legal pivot choice in the SCT.
++    // C has already been filtered to vertices compatible with at least one A.
++    // With U=common[A] (universally compatible vertices), an optional v in U
++    // remains free even when A shrinks. A hold w outside U shrinks A.
++    int chooseSupportPivot(Mask c, u32 a, Mask path) const {
++        if (pivotPolicy == 0) return choosePivot(c);
++#ifdef ENABLE_FILTERED_LOOKAHEAD
++        // Decision-preserving fast path: singleton A means every surviving C
++        // vertex is universal. All support-aware primary/tie scores then
++        // reduce to plain max-degree. Avoid their hot-path scoring overhead.
++        if ((a & (a-1))==0) return choosePivot(c);
++#endif
++        int n=popcount(c);
++#ifdef ENABLE_FILTERED_LOOKAHEAD
++        if(n==1) return firstBit(c);
++#endif
++        int best=-1, bestCost=INT_MAX, bestDegree=-1, bestUniversal=-1, bestCoverage=-1;
++        const Mask universal = common[a] & c;
++#ifdef ENABLE_FILTERED_LOOKAHEAD
++        if(universal==c) return choosePivot(c);
++        // Estimate the actual size of each hold child's filtered candidate set,
++        // before removing earlier hold siblings. Group by relative size bins.
++        Mask large1=0,large2=0,large3=0;
++        if(pivotPolicy==4) {
++            if(n<8 || __builtin_popcount(a)<=1 || popcount(universal)==n) return choosePivot(c);
++            auto look=c;
++            while(look) {
++                int w=firstBit(look); look.clearFirst();
++                int z=popcount(c & graph.adj[w] & any[a & crossNeighbors[w]]);
++                if(4*z>=n) large1 |= Mask(1) << w;
++                if(2*z>=n) large2 |= Mask(1) << w;
++                if(4*z>=3*n) large3 |= Mask(1) << w;
++            }
++        }
++#endif
++        // An extra partial pivot can double primal subset work, but once
++        // q >= |A| the dual bound is already no larger than 2^q.
++        bool penalize = true;
++        if(pivotPolicy == 2) {
++            int q=popcount(path & any[a] & ~common[a]);
++            penalize = q < __builtin_popcount(a);
++        }
++        auto scan=c;
++        while(scan) {
++            int v=firstBit(scan);
++            scan.clearFirst();
++            Mask neighbors = c & graph.adj[v];
++            int deg = popcount(neighbors);
++            int hold = n-1-deg;
++            int isUniversal = (crossNeighbors[v]&a)==a;
++            int cost;
++            if (pivotPolicy == 1) cost=hold;
++            else if (pivotPolicy == 2) cost=(hold+1)*(penalize && !isUniversal ? 2 : 1);
++#ifdef ENABLE_FILTERED_LOOKAHEAD
++            else if(pivotPolicy==4) {
++                Mask holds=c & ~(neighbors | (Mask(1) << v));
++                cost=2*(hold+popcount(holds&large1)+2*popcount(holds&large2)+4*popcount(holds&large3))+!isUniversal;
++            }
++#endif
++            else {
++                // Each full-compatible hold gets weight 3, each partial hold 2;
++                // a partial pivot adds one unit. No per-child recursion.
++                int fullHold=popcount(universal & ~(neighbors | (Mask(1) << v)));
++                cost=2*hold+fullHold+!isUniversal;
++            }
++            if(cost > bestCost) continue;
++            int coverage=__builtin_popcount(crossNeighbors[v]&a);
++            if(cost<bestCost ||
++                (cost==bestCost && (deg>bestDegree ||
++                 (deg==bestDegree && (isUniversal>bestUniversal ||
++                  (isUniversal==bestUniversal && coverage>bestCoverage)))))) {
++                best=v;bestCost=cost;bestDegree=deg;bestUniversal=isUniversal;bestCoverage=coverage;
++                // Max-degree, universally compatible is globally optimal.
++                if (deg==n-1 && isUniversal) break;
++            }
++        }
++        return best;
++    }
++
+     // Pivoter on the exterior. Mandatory compatibility is carried down the
+     // tree; optional compatibility is handled separately at each leaf.
+     void sct(Mask candidates, u32 a, int h, Mask p) {
+@@ -438,7 +626,7 @@
+             processLeaf(a, h, p);
+             return;
+         }
+-        int v = choosePivot(candidates);
++        int v = chooseSupportPivot(candidates, a, p);
+         Mask neighbors = graph.adj[v];
+         sct(candidates & neighbors, a, h, p | (Mask(1) << v));
+         Mask nonneighbors = candidates & ~(neighbors | (Mask(1) << v));
+@@ -522,6 +710,9 @@
+                     }
+                     auto t = elapsedMs();
+                     auto support = chooseSupport();
++                    // Ordered support bits retain original-ID identity across layouts.
++                    for(int v:support) { supportSignature ^= (u64)(graph.originalId[v]+1); supportSignature *= 1099511628211ULL; }
++                    supportSignature ^= 0ULL; supportSignature *= 1099511628211ULL;
+                     selectionMs += elapsedMs() - t;
+                     Mask supportMask = 0;
+                     for (int v : support) supportMask |= Mask(1) << v;
+@@ -547,10 +738,10 @@
+     try {
+         if (argc < 2) {
+             cerr << "Usage: pivot_mitm graph.edges --mode adaptive|direct|transform|pure|pure-root "
+-                    "--budget 16 --order high|low|peel|clique3 --seconds 10 --node-limit 0\n";
++                    "--budget 16 --order high|low|peel|clique3|coloring --pivot degree|support-tie|optional-cost|hold-cost --layout input|degeneracy|reverse-degeneracy|coloring --seconds 10 --node-limit 0\n";
+             return 1;
+         }
+-        string mode = "adaptive", order = "clique3";
++        string mode = "adaptive", order = "clique3", pivot = "degree", layout = "input";
+         int budget = 16;
+         double seconds = 10;
+         u64 nodeLimit = 0;
+@@ -561,23 +752,37 @@
+             if (key == "--mode") mode = value;
+             else if (key == "--budget") budget = stoi(value);
+             else if (key == "--order") order = value;
++            else if (key == "--pivot") pivot = value;
++            else if (key == "--layout") layout = value;
+             else if (key == "--seconds") seconds = stod(value);
+             else if (key == "--node-limit") nodeLimit = stoull(value);
+             else throw runtime_error("unknown option: " + key);
+         }
+         if (mode != "direct" && mode != "transform" && mode != "adaptive" &&
+             mode != "pure" && mode != "pure-root") throw runtime_error("unknown mode");
+-        if (order != "high" && order != "low" && order != "peel" && order != "clique3")
++        if (order != "high" && order != "low" && order != "peel" && order != "clique3" && order != "coloring")
+             throw runtime_error("unknown order");
+-        auto graph = readGraph(argv[1]);
+-        Solver solver(graph, budget, order, mode, seconds, nodeLimit);
++        const vector<string> policies={"degree","support-tie","optional-cost","hold-cost"
++#ifdef ENABLE_FILTERED_LOOKAHEAD
++            ,"filtered-lookahead"
++#endif
++        };
++        auto policy=find(policies.begin(),policies.end(),pivot);
++        if(policy==policies.end()) throw runtime_error("unknown pivot policy");
++        if(layout!="input" && layout!="degeneracy" && layout!="reverse-degeneracy" && layout!="coloring")
++            throw runtime_error("unknown layout");
++        if((mode=="pure" || mode=="pure-root") && pivot!="degree")
++            throw runtime_error("support-aware policies require hybrid mode");
++        auto graph = relabelGraph(readGraph(argv[1]),layout);
++        Solver solver(graph, budget, order, mode, seconds, nodeLimit,policy-policies.begin());
+         solver.run();
+         cout << fixed << setprecision(4)
+              << "status=" << (solver.timedOut ? "LIMIT" : "COMPLETE")
+              << " n=" << graph.n << " m=" << graph.m << " mode=" << mode
+-             << " budget=" << budget << " order=" << order
++             << " budget=" << budget << " order=" << order << " pivot=" << pivot << " layout=" << layout
+              << " ms=" << solver.elapsedMs()
+              << " nodes=" << solver.nodes << " leaves=" << solver.leaves
++             << " support_signature=" << solver.supportSignature
+              << " blocks=" << solver.blocks << " dp_states=" << solver.preprocessEntries
+              << " direct_states=" << solver.directStates << " transform_visits=" << solver.transformVisits
+              << " direct_leaves=" << solver.directLeaves << " transform_leaves=" << solver.transformLeaves

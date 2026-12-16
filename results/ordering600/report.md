@@ -6,7 +6,7 @@ Five support selectors, four pivot policies, and four vertex layouts were evalua
 
 A single screening run is not evidence of statistical significance; later selected repeats are reported separately, and per-graph minima are retrospectively selected. All completed histograms were checked against the prior, independently verified results; support signatures are constant across layout/pivot changes at fixed graph and selector.
 
-**Screening:** 149 trials across 15 graphs, 145 completed, 4 timeouts. **Repetitions:** 69 additional trials.
+**Screening:** 149 trials across 15 graphs, 145 completed, 4 timeouts. **Repetitions:** 125 additional trials.
 
 ## Policy definitions
 
@@ -136,7 +136,7 @@ The additional lookahead pilot was stopped after 10 of 24 planned runs to avoid 
 
 ## Targeted repeat experiments
 
-Each comparison uses fresh paired sequential runs on the same assigned CPU, with two, three, or five repetitions as specified in the deposited lane plans. Independent graph lanes can still overlap; these are not fully isolated measurements. Ratios use medians of completed runs only; timeout counts are shown.
+Each comparison uses fresh paired sequential runs on the same assigned CPU, with two, three, or five repetitions as specified in the deposited lane plans. Primary and pilot graph lanes can still overlap; the factorial phase instead runs all 56 executions sequentially on one pinned logical CPU. Neither design guarantees an exclusive physical host. Ratios use medians of completed runs only; timeout counts are shown.
 
 | Phase | Graph | Support | Pivot | Layout | Complete | TO | CPU median [min,max] (s) | Wall median (s) | SCT nodes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -163,6 +163,30 @@ Each comparison uses fresh paired sequential runs on the same assigned CPU, with
 | lookahead | ER100 (.88) | clique3 | degree | input | 1 | 0 | 79.278 [79.278, 79.278] | 86.424 | 20670657 |
 | lookahead | ER100 (.88) | clique3 | optional-cost | input | 1 | 0 | 31.756 [31.756, 31.756] | 31.821 | 29940124 |
 | lookahead | ER100 (.88) | clique3 | filtered-lookahead | input | 1 | 0 | 38.662 [38.662, 38.662] | 38.747 | 19851585 |
+| factorial | ER120 (.80) | coloring | optional-cost | degeneracy | 2 | 0 | 3.317 [3.159, 3.474] | 3.321 | 25578546 |
+| factorial | ER120 (.80) | clique3 | degree | input | 2 | 0 | 3.845 [3.806, 3.883] | 3.851 | 13440409 |
+| factorial | ER120 (.80) | clique3 | optional-cost | degeneracy | 2 | 0 | 3.194 [3.188, 3.200] | 3.199 | 15357287 |
+| factorial | ER120 (.80) | coloring | degree | degeneracy | 2 | 0 | 3.475 [3.455, 3.496] | 3.480 | 19792197 |
+| factorial | ER120 (.80) | clique3 | degree | degeneracy | 2 | 0 | 3.514 [3.498, 3.529] | 3.517 | 12284659 |
+| factorial | ER120 (.80) | clique3 | optional-cost | input | 2 | 0 | 3.646 [3.582, 3.709] | 3.652 | 16886364 |
+| factorial | ER120 (.80) | coloring | degree | input | 2 | 0 | 3.725 [3.667, 3.783] | 3.733 | 21592573 |
+| factorial | ER120 (.80) | coloring | optional-cost | input | 2 | 0 | 3.669 [3.598, 3.740] | 3.675 | 29745670 |
+| factorial | brock200_3 | coloring | optional-cost | degeneracy | 2 | 0 | 1.384 [1.380, 1.388] | 1.387 | 15806090 |
+| factorial | brock200_3 | clique3 | degree | input | 2 | 0 | 1.418 [1.406, 1.431] | 1.422 | 14016808 |
+| factorial | brock200_3 | clique3 | optional-cost | degeneracy | 2 | 0 | 1.482 [1.473, 1.490] | 1.484 | 14322271 |
+| factorial | brock200_3 | coloring | degree | degeneracy | 2 | 0 | 1.255 [1.215, 1.296] | 1.259 | 14721218 |
+| factorial | brock200_3 | clique3 | degree | degeneracy | 2 | 0 | 1.369 [1.359, 1.379] | 1.370 | 13191029 |
+| factorial | brock200_3 | clique3 | optional-cost | input | 2 | 0 | 1.705 [1.617, 1.794] | 1.722 | 15566572 |
+| factorial | brock200_3 | coloring | degree | input | 2 | 0 | 1.631 [1.460, 1.803] | 1.633 | 15698170 |
+| factorial | brock200_3 | coloring | optional-cost | input | 2 | 0 | 1.795 [1.592, 1.997] | 1.802 | 17198369 |
+| factorial | johnson16-2-4 | coloring | optional-cost | degeneracy | 3 | 0 | 0.310 [0.306, 0.315] | 0.311 | 7201272 |
+| factorial | johnson16-2-4 | clique3 | degree | input | 3 | 0 | 0.276 [0.269, 0.286] | 0.277 | 7693809 |
+| factorial | johnson16-2-4 | clique3 | optional-cost | degeneracy | 3 | 0 | 0.334 [0.330, 0.360] | 0.339 | 7446727 |
+| factorial | johnson16-2-4 | coloring | degree | degeneracy | 3 | 0 | 0.268 [0.253, 0.274] | 0.272 | 7280253 |
+| factorial | johnson16-2-4 | clique3 | degree | degeneracy | 3 | 0 | 0.285 [0.282, 0.289] | 0.285 | 7512123 |
+| factorial | johnson16-2-4 | clique3 | optional-cost | input | 3 | 0 | 0.337 [0.336, 0.344] | 0.343 | 7558529 |
+| factorial | johnson16-2-4 | coloring | degree | input | 3 | 0 | 0.243 [0.241, 0.245] | 0.243 | 7428917 |
+| factorial | johnson16-2-4 | coloring | optional-cost | input | 3 | 0 | 0.312 [0.296, 0.312] | 0.312 | 7389177 |
 
 ## Structural diagnostics
 
@@ -198,7 +222,7 @@ The support structure was recomputed independently of the exterior SCT in a diag
 - Coloring is particularly promising where large independent classes align with support structure. Moon–Moser 81: clique3 and coloring have identical SCT counts, and each first support block has 65,536 cliques including empty; the first peeled block has 16,777,216. The former both finish in about 130 s wall and the latter times out. Coloring selection takes 0.141 ms versus 3.685 ms for clique3 on that instance, but total solve times are effectively tied.
 - Coloring is not a universal improvement. ER85 coloring is roughly 3.80x slower than clique3 in screening despite fewer first-block support cliques; clique3 preserves more universally compatible exterior vertices. Conversely, repeated coloring trials yield about 1.68x, 4.01x and 5.77x median speedup on Johnson16-2-4, Enron induced 256 and the optional-chain adversarial graph respectively (the last two are small absolute runtimes).
 - On the tested Hamming8-4 instance, peeling reduces the repeated CPU median from 14.581 to 11.369 s (1.28x). All three high/low/peel permutations tested on Moon–Moser 69 time out, whereas clique3 and coloring complete.
-- Keep conventional degree pivoting as a safe fallback: on Brock200_1, support-tie and hold-cost are about 1.81x and 1.92x slower than degree respectively (single screening). The median core speedups for support-tie, optional-cost and hold-cost are 1.164x, 1.042x and 0.876x. Degeneracy layouts are moderately beneficial in screening, but not consistently and not independently repeated.
+- Keep conventional degree pivoting as a safe fallback: on Brock200_1, support-tie and hold-cost are about 1.81x and 1.92x slower than degree respectively (single screening). The median core speedups for support-tie, optional-cost and hold-cost are 1.164x, 1.042x and 0.876x. Degeneracy layouts are moderately beneficial in screening, but not consistently; the separate factorial phase tests their interaction with coloring and optional-cost.
 - Next research direction: estimate the total cost of the leaf kernels using the feasible support mask, partially compatible optional pivots, and empirical direct/transform state counts. Use this model to adapt support blocks and pivoting; tune on training graphs and evaluate on disjoint test instances. The present experiments are hypothesis-generating, not final journal-grade confidence intervals.
 
 ## Reproducibility

@@ -1,0 +1,20 @@
+\begin{table}[t]
+\caption{Sequential factorial study ($2\times2\times2$ configurations). Median CPU seconds at fixed budgets: ER120 $k=20$, Brock $k=16$, Johnson $k=12$.}
+\label{tab:ord-factorial}
+\centering\small
+\begin{tabular}{lllrrr}
+\toprule
+Support & Pivot & Layout & ER120 & brock200\_3 & johnson16-2-4\\
+\midrule
+Clique3 & Degree & Input & 3.845 & 1.418 & 0.276\\
+Clique3 & Degree & Deg. & 3.514 & 1.369 & 0.285\\
+Clique3 & Opt.-cost & Input & 3.646 & 1.705 & 0.337\\
+Clique3 & Opt.-cost & Deg. & \textbf{3.194} & 1.482 & 0.334\\
+Color & Degree & Input & 3.725 & 1.631 & \textbf{0.243}\\
+Color & Degree & Deg. & 3.475 & \textbf{1.255} & 0.268\\
+Color & Opt.-cost & Input & 3.669 & 1.795 & 0.312\\
+Color & Opt.-cost & Deg. & 3.317 & 1.384 & 0.310\\
+\bottomrule
+\end{tabular}
+\par\smallskip\footnotesize Two repetitions per cell for ER120 and Brock, three for Johnson; no concurrent benchmark jobs. Bold: lowest observed median.
+\end{table}

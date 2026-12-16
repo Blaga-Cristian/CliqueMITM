@@ -21,7 +21,7 @@ def table(headers,rows):
 def run():
     scr=read(D/'screen.csv')
     rep=[]
-    for fname in ['repeats.csv','lookahead.csv']:
+    for fname in ['repeats.csv','lookahead.csv','factorial.csv']:
         if (D/fname).exists():rep+=read(D/fname)
     allrows=scr+rep
     ref=known_histograms()
@@ -116,7 +116,7 @@ def run():
             if len(pilot)<24:
                 lines += [f'The additional lookahead pilot was stopped after {len(pilot)} of 24 planned runs to avoid extending the completed main campaign. Canceled/unstarted runs are not timeouts and are not represented in the CSV. Only compare fully matched repetitions within this binary; incomplete group medians are descriptive, not matched speedups. The macro build has different timing behavior even for degree pivoting, so do not compare its raw timings with the primary executable.', '']
         lines+=['## Targeted repeat experiments','',
-                'Each comparison uses fresh paired sequential runs on the same assigned CPU, with two, three, or five repetitions as specified in the deposited lane plans. Independent graph lanes can still overlap; these are not fully isolated measurements. Ratios use medians of completed runs only; timeout counts are shown.','']
+                'Each comparison uses fresh paired sequential runs on the same assigned CPU, with two, three, or five repetitions as specified in the deposited lane plans. Primary and pilot graph lanes can still overlap; the factorial phase instead runs all 56 executions sequentially on one pinned logical CPU. Neither design guarantees an exclusive physical host. Ratios use medians of completed runs only; timeout counts are shown.','']
         groups=collections.defaultdict(list)
         for r in rep:groups[(r['phase'],r['graph'],r['order'],r['pivot'],r['layout'],r['engine'])].append(r)
         body=[]
@@ -145,7 +145,7 @@ def run():
           '- Coloring is particularly promising where large independent classes align with support structure. Moon–Moser 81: clique3 and coloring have identical SCT counts, and each first support block has 65,536 cliques including empty; the first peeled block has 16,777,216. The former both finish in about 130 s wall and the latter times out. Coloring selection takes 0.141 ms versus 3.685 ms for clique3 on that instance, but total solve times are effectively tied.',
           '- Coloring is not a universal improvement. ER85 coloring is roughly 3.80x slower than clique3 in screening despite fewer first-block support cliques; clique3 preserves more universally compatible exterior vertices. Conversely, repeated coloring trials yield about 1.68x, 4.01x and 5.77x median speedup on Johnson16-2-4, Enron induced 256 and the optional-chain adversarial graph respectively (the last two are small absolute runtimes).',
           '- On the tested Hamming8-4 instance, peeling reduces the repeated CPU median from 14.581 to 11.369 s (1.28x). All three high/low/peel permutations tested on Moon–Moser 69 time out, whereas clique3 and coloring complete.',
-          '- Keep conventional degree pivoting as a safe fallback: on Brock200_1, support-tie and hold-cost are about 1.81x and 1.92x slower than degree respectively (single screening). The median core speedups for support-tie, optional-cost and hold-cost are 1.164x, 1.042x and 0.876x. Degeneracy layouts are moderately beneficial in screening, but not consistently and not independently repeated.',
+          '- Keep conventional degree pivoting as a safe fallback: on Brock200_1, support-tie and hold-cost are about 1.81x and 1.92x slower than degree respectively (single screening). The median core speedups for support-tie, optional-cost and hold-cost are 1.164x, 1.042x and 0.876x. Degeneracy layouts are moderately beneficial in screening, but not consistently; the separate factorial phase tests their interaction with coloring and optional-cost.',
           '- Next research direction: estimate the total cost of the leaf kernels using the feasible support mask, partially compatible optional pivots, and empirical direct/transform state counts. Use this model to adapt support blocks and pivoting; tune on training graphs and evaluate on disjoint test instances. The present experiments are hypothesis-generating, not final journal-grade confidence intervals.','']
     lines+=['## Reproducibility','',
             'Build: python scripts/benchmark_ordering.py --build --cap 600 --plan full. The complete original graph files and reference histograms are included in the repository artifact. Run python scripts/test_ordering.py and python scripts/test_lookahead.py for seeded brute-force/multiword checks; run python scripts/support_structure.py --build to regenerate block diagnostics, and python scripts/analyze_ordering.py to regenerate the tables. The CSV includes all histograms and provenance hashes. Timing comparisons are exploratory, not proof of universal speedup or statistical significance.','']

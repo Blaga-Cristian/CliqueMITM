@@ -82,3 +82,7 @@ python3 paper/generate_tables.py
 ```
 
 All new journal screening trials used separate pinned process lanes, sometimes concurrent; absolute wall times and speedups are exploratory. Use controlled exclusive runs for publication-quality measurements. No remote push has been performed. The source of the official Pivoter comparison is in the separately licensed sibling directory.
+
+### Ordering and pivot study (revised manuscript)
+
+See Section 9 of `paper/paper.pdf`, `ORDERING_STUDY.md`, `review/Code_Changes.md` and the unified review diff. The additional factorial plan performs 56 sequential, pinned executions across three benchmark instances with the same 600-second wall deadline. The complete ordering audit covers 274 records, including the 10 completed pilot runs; 270 complete and four time out. Benchmarked solver source is unchanged relative to the preceding ordering release.

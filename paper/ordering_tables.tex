@@ -1,0 +1,100 @@
+\begin{table}[t]
+\caption{Support-block selection ablation: CPU seconds, with a 600-s external wall limit.}
+\label{tab:ord-support}
+\centering\small
+\begin{tabular}{lrrrrrr}
+\toprule
+Instance & $k$ & Clique3 & High & Low & Peel & Color\\
+\midrule
+ER100 (.88) & 20 & 33.930 & 38.359 & \textbf{16.730} & 77.753 & 29.908\\
+ER85 (.93) & 20 & \textbf{9.563} & 53.961 & 14.248 & 83.941 & 36.340\\
+ER120 (.80) & 20 & 6.556 & 19.758 & 14.370 & 8.637 & \textbf{6.449}\\
+Moon--Moser 69 & 20 & 11.713 & \TO & \TO & \TO & \textbf{7.332}\\
+Moon--Moser 81 & 24 & 117.272 & \NA & \NA & \TO & \textbf{117.234}\\
+brock200\_3 & 16 & 1.999 & \textbf{1.715} & 2.203 & 1.910 & 1.782\\
+brock200\_4 & 16 & 8.278 & \textbf{8.240} & 10.207 & 8.523 & 9.916\\
+hamming8-4 & 16 & 14.557 & 13.491 & 13.066 & \textbf{11.117} & 14.209\\
+hamming6-2 & 12 & 0.129 & 0.113 & 0.119 & 0.984 & \textbf{0.113}\\
+johnson16-2-4 & 12 & 0.984 & 0.531 & 0.527 & 0.836 & \textbf{0.503}\\
+keller4 & 16 & 0.878 & \textbf{0.745} & 2.366 & 1.000 & 1.680\\
+MANN\_a9 & 12 & 0.027 & 0.011 & 0.134 & 0.020 & \textbf{0.010}\\
+Enron-256 & 12 & 0.119 & 0.056 & \textbf{0.021} & 0.052 & 0.069\\
+Optional-chain 100 & 12 & 0.027 & 0.007 & 0.004 & 0.004 & \textbf{0.003}\\
+\bottomrule
+\end{tabular}
+\par\smallskip\footnotesize Degree pivot and input layout. Bold: lowest observed CPU time in the row; \TO: wall-clock timeout; \NA: not tested.
+\end{table}
+\begin{table}[t]
+\caption{Pivot-selection ablation: CPU seconds, with a 600-s external wall limit.}
+\label{tab:ord-pivot}
+\centering\small
+\begin{tabular}{lrrrrr}
+\toprule
+Instance & $k$ & Degree & Support-tie & Optional-cost & Hold-cost\\
+\midrule
+ER100 (.88) & 20 & 33.930 & 25.663 & \textbf{19.336} & 23.556\\
+ER85 (.93) & 20 & 9.563 & 7.860 & \textbf{7.353} & 8.998\\
+ER120 (.80) & 20 & 6.556 & 17.197 & \textbf{6.073} & 8.115\\
+Moon--Moser 69 & 20 & 11.713 & \textbf{6.987} & 7.519 & 7.588\\
+brock200\_1 & 16 & \textbf{210.168} & 381.133 & \NA & 403.693\\
+brock200\_3 & 16 & \textbf{1.999} & 2.051 & 2.621 & 2.822\\
+brock200\_4 & 16 & \textbf{8.278} & 9.095 & 9.596 & 10.541\\
+hamming8-4 & 16 & \textbf{14.557} & 15.201 & 17.117 & 16.614\\
+hamming6-2 & 12 & 0.129 & \textbf{0.119} & 0.163 & 0.127\\
+johnson16-2-4 & 12 & 0.984 & \textbf{0.544} & 0.605 & 1.281\\
+keller4 & 16 & \textbf{0.878} & 0.896 & 1.233 & 2.385\\
+MANN\_a9 & 12 & 0.027 & 0.018 & \textbf{0.008} & 0.009\\
+Enron-256 & 12 & 0.119 & \textbf{0.102} & 0.129 & 0.118\\
+Optional-chain 100 & 12 & 0.027 & \textbf{0.021} & 0.026 & 0.044\\
+\bottomrule
+\end{tabular}
+\par\smallskip\footnotesize Clique3 support and input layout. Bold: lowest observed CPU time in the row; \TO: wall-clock timeout; \NA: not tested.
+\end{table}
+\begin{table}[t]
+\caption{Vertex-layout ablation: CPU seconds, with a 600-s external wall limit.}
+\label{tab:ord-layout}
+\centering\small
+\begin{tabular}{lrrrrr}
+\toprule
+Instance & $k$ & Input & Degeneracy & Reverse & Color\\
+\midrule
+ER100 (.88) & 20 & 33.930 & \textbf{26.410} & 38.435 & 31.797\\
+ER85 (.93) & 20 & 9.563 & 8.930 & 11.476 & \textbf{8.657}\\
+ER120 (.80) & 20 & 6.556 & \textbf{6.268} & 7.683 & 7.014\\
+Moon--Moser 69 & 20 & 11.713 & \textbf{6.954} & 11.806 & 10.256\\
+brock200\_3 & 16 & 1.999 & \textbf{1.918} & 2.320 & 2.215\\
+brock200\_4 & 16 & 8.278 & \textbf{7.701} & 8.324 & 8.231\\
+hamming8-4 & 16 & 14.557 & 13.324 & \textbf{13.057} & 13.621\\
+hamming6-2 & 12 & 0.129 & 0.147 & \textbf{0.114} & 0.142\\
+johnson16-2-4 & 12 & 0.984 & 1.054 & 0.563 & \textbf{0.559}\\
+keller4 & 16 & 0.878 & \textbf{0.846} & 1.047 & 2.055\\
+MANN\_a9 & 12 & 0.027 & \textbf{0.009} & 0.010 & 0.010\\
+Enron-256 & 12 & 0.119 & 0.191 & 0.219 & \textbf{0.105}\\
+Optional-chain 100 & 12 & 0.027 & \textbf{0.022} & 0.027 & 0.048\\
+\bottomrule
+\end{tabular}
+\par\smallskip\footnotesize Identical support blocks (Clique3) and degree pivot. Bold: lowest observed CPU time in the row; \TO: wall-clock timeout; \NA: not tested.
+\end{table}
+\begin{table}[t]
+\caption{Targeted repeats on the same assigned CPU, with baseline and variant measured in randomized order. Median CPU seconds and ratio of medians.}
+\label{tab:ord-repeat}
+\centering\small
+\begin{tabular}{llrrrr}
+\toprule
+Instance & Variant & $r$ & Baseline & Variant (s) & Ratio\\
+\midrule
+ER100 (.88) & low + optional-cost & 2 & 24.990 & 14.418 & 1.73\\
+ER100 (.88) & optional-cost & 2 & 24.990 & 14.694 & 1.70\\
+ER100 (.88) & low & 2 & 24.990 & 12.938 & 1.93\\
+ER85 (.93) & optional-cost & 3 & 9.526 & 7.242 & 1.32\\
+hamming8-4 & peel & 3 & 14.581 & 11.369 & 1.28\\
+johnson16-2-4 & low & 3 & 0.461 & 0.467 & 0.99\\
+johnson16-2-4 & color & 3 & 0.461 & 0.274 & 1.68\\
+Enron-256 & color & 5 & 0.119 & 0.030 & 4.01\\
+Enron-256 & low & 5 & 0.119 & 0.022 & 5.50\\
+Optional-chain 100 & low & 5 & 0.027 & 0.004 & 6.87\\
+Optional-chain 100 & color & 5 & 0.027 & 0.005 & 5.76\\
+\bottomrule
+\end{tabular}
+\par\smallskip\footnotesize Baseline: Clique3/degree/input. Independent graph lanes can overlap; these are not isolated trials.
+\end{table}
